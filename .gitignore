@@ -16,3 +16,4 @@ site/out/
 
 # local QA screenshots
 app/qa/
+dist-local/
