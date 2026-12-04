@@ -1,0 +1,73 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Spindwin",
+  "version": "0.1.0",
+  "identifier": "com.spindwin.planner",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Spindwin",
+        "width": 1320,
+        "height": 860,
+        "minWidth": 400,
+        "minHeight": 640,
+        "center": true,
+        "decorations": false,
+        "resizable": true,
+        "backgroundColor": "#EFEFEF"
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "connect-src": "'self' ipc: http://ipc.localhost https://*.supabase.co wss://*.supabase.co",
+        "img-src": "'self' data: blob: https://*.googleusercontent.com https://*.supabase.co",
+        "style-src": "'self' 'unsafe-inline'",
+        "font-src": "'self' data:"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Spindwin",
+    "homepage": "https://spindwin.vercel.app",
+    "category": "Productivity",
+    "shortDescription": "Plan your day, time your work, never miss a renewal.",
+    "longDescription": "Spindwin keeps your calendar, breaks big work into timed tasks, tracks study and shift hours, warns you before subscriptions renew, and checks in every morning so your day never runs empty.",
+    "copyright": "© 2026 Spindwin",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["spindwin"]
+      },
+      "mobile": [
+        {
+          "scheme": ["spindwin"],
+          "appLink": false
+        }
+      ]
+    }
+  }
+}

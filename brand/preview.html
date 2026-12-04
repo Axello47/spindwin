@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spindwin logo options</title>
+<style>
+  @font-face { font-family: Geist; src: url("../app/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --ink: #101010; --bg: #efefef; --surface: #fff; --ink3: #6b6b6b; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Geist, system-ui, sans-serif; background: var(--bg); color: var(--ink); width: 1600px; height: 1000px; padding: 56px 64px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 40px; }
+  h1 { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
+  header p { color: var(--ink3); font-size: 17px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .opt { background: var(--surface); border-radius: 28px; padding: 32px; display: grid; gap: 28px; border: 1px solid #e2e2e2; }
+  .top { display: flex; align-items: center; gap: 28px; }
+  .icon { width: 168px; height: 168px; }
+  .sizes { display: flex; align-items: end; gap: 18px; }
+  .sizes svg { display: block; }
+  .label { display: flex; align-items: baseline; gap: 12px; }
+  .label b { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .label span { color: var(--ink3); font-size: 15px; }
+  .lock { display: flex; align-items: center; gap: 14px; padding: 22px 24px; border-radius: 18px; }
+  .lock.light { background: var(--bg); }
+  .lock.dark { background: var(--ink); color: #fff; }
+  .word { font-size: 44px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+  .note { color: var(--ink3); font-size: 14px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="mA"><path d="M 772.8 442.1 A 270 270 0 1 1 581.9 251.2" fill="none" stroke="currentColor" stroke-width="112" stroke-linecap="round"/><circle cx="702.9" cy="321.1" r="44" fill="currentColor"/></g>
+    <g id="mB"><path d="M 662 362 A 150 150 0 1 0 512 512 A 150 150 0 1 1 362 662" fill="none" stroke="currentColor" stroke-width="104" stroke-linecap="round"/></g>
+    <g id="mC"><path d="M 512 232 A 280 280 0 1 1 232 512" fill="none" stroke="currentColor" stroke-width="84" stroke-linecap="round"/><path d="M 512 662 A 150 150 0 1 1 662 512" fill="none" stroke="currentColor" stroke-width="84" stroke-linecap="round"/><circle cx="512" cy="512" r="40" fill="currentColor"/></g>
+  </defs>
+</svg>
+<header><h1>Spindwin: pick a mark</h1><p>App icon · small sizes · lockups on light and dark</p></header>
+<div class="grid" id="grid"></div>
+<script>
+  const opts = [
+    ['A', 'Wound day', 'A dial being wound, with the playhead dot sitting in the gap. It reads as "time" and "now" at a glance.', 'mA'],
+    ['B', 'Spindle S', 'One stroke making an S that spins. It doubles as the initial and has the most character as a wordmark partner.', 'mB'],
+    ['C', 'Swirl', 'Two counter-rotated rings around a still centre: spin and wind, with a calm core.', 'mC'],
+  ];
+  const icon = (id, size, r) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="${r}" fill="#101010"/><g style="color:#fff"><use href="#${id}"/></g></svg>`;
+  const mark = (id, size, color) => `<svg width="${size}" height="${size}" viewBox="132 132 760 760" style="color:${color}"><use href="#${id}"/></svg>`;
+  document.getElementById('grid').innerHTML = opts.map(([k, name, note, id]) => `
+    <section class="opt">
+      <div class="label"><b>${k} · ${name}</b></div>
+      <div class="top">${icon(id, 168, 232)}<div class="sizes">${icon(id, 64, 232)}${icon(id, 32, 232)}${icon(id, 20, 232)}</div></div>
+      <div class="lock light">${mark(id, 46, '#101010')}<span class="word">spindwin</span></div>
+      <div class="lock dark">${mark(id, 46, '#fff')}<span class="word">spindwin</span></div>
+      <p class="note">${note}</p>
+    </section>`).join('');
+</script>
+</body>
+</html>

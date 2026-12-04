@@ -1,0 +1,18 @@
+# secrets and local-only files
+.secrets/
+*.jks
+*.keystore
+.env
+.env.local
+app/src-tauri/gen/android/keystore.properties
+
+# build output
+node_modules/
+dist/
+app/src-tauri/target/
+site/.next/
+site/out/
+.vercel
+
+# local QA screenshots
+app/qa/

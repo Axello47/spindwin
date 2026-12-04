@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Spindwin logo C, swirl">
+  <!-- C "Swirl": two counter-rotated three-quarter rings around a still centre, spin and wind. -->
+  <rect width="1024" height="1024" rx="232" fill="#101010"/>
+  <path d="M 512 232 A 280 280 0 1 1 232 512" fill="none" stroke="#fff" stroke-width="84" stroke-linecap="round"/>
+  <path d="M 512 662 A 150 150 0 1 1 662 512" fill="none" stroke="#fff" stroke-width="84" stroke-linecap="round"/>
+  <circle cx="512" cy="512" r="40" fill="#fff"/>
+</svg>

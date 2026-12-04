@@ -1,0 +1,88 @@
+/* Spindwin tokens: pure monochrome with one signal red (see DESIGN.md). */
+:root {
+  color-scheme: light;
+  --bg: oklch(0.948 0 0);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.968 0 0);
+  --surface-3: oklch(0.925 0 0);
+  --ink: oklch(0.175 0 0);
+  --ink-2: oklch(0.40 0 0);
+  --ink-3: oklch(0.50 0 0);
+  --line: oklch(0.895 0 0);
+  --line-2: oklch(0.80 0 0);
+  --hero: var(--ink);
+  --on-hero: oklch(1 0 0);
+  --on-hero-2: oklch(1 0 0 / 0.66);
+  --signal: oklch(0.545 0.19 29);
+  --signal-soft: oklch(0.545 0.19 29 / 0.10);
+  --scrim: oklch(0.175 0 0 / 0.28);
+  --hatch: repeating-linear-gradient(135deg, oklch(0.175 0 0 / 0.14) 0 2px, transparent 2px 7px);
+
+  --font: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --r-card: 20px;
+  --r-panel: 24px;
+  --r-input: 12px;
+  --r-chip: 10px;
+  --r-pill: 999px;
+
+  --shadow-float: 0 1px 0 oklch(0 0 0 / 0.04), 0 12px 32px -12px oklch(0 0 0 / 0.18);
+  --shadow-card: 0 1px 0 oklch(0 0 0 / 0.03);
+
+  /* Curves from the animate skill. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --z-sticky: 10;
+  --z-rail: 20;
+  --z-dropdown: 30;
+  --z-backdrop: 40;
+  --z-sheet: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+
+  --topbar-h: 64px;
+  --rail-w: 60px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.155 0 0);
+  --surface: oklch(0.205 0 0);
+  --surface-2: oklch(0.245 0 0);
+  --surface-3: oklch(0.29 0 0);
+  --ink: oklch(0.965 0 0);
+  --ink-2: oklch(0.80 0 0);
+  --ink-3: oklch(0.68 0 0);
+  --line: oklch(0.30 0 0);
+  --line-2: oklch(0.40 0 0);
+  --hero: oklch(0.965 0 0);
+  --on-hero: oklch(0.175 0 0);
+  --on-hero-2: oklch(0.175 0 0 / 0.66);
+  --signal: oklch(0.66 0.19 29);
+  --signal-soft: oklch(0.66 0.19 29 / 0.16);
+  --scrim: oklch(0 0 0 / 0.5);
+  --hatch: repeating-linear-gradient(135deg, oklch(0.965 0 0 / 0.16) 0 2px, transparent 2px 7px);
+  --shadow-float: 0 1px 0 oklch(1 0 0 / 0.04), 0 16px 40px -12px oklch(0 0 0 / 0.6);
+}
+
+/* Old Android WebViews without OKLCH: same values in hex. */
+@supports not (color: oklch(0 0 0)) {
+  :root {
+    --bg: #eeeeee; --surface: #ffffff; --surface-2: #f4f4f4; --surface-3: #e6e6e6;
+    --ink: #101010; --ink-2: #484848; --ink-3: #636363; --line: #dcdcdc; --line-2: #bdbdbd;
+    --on-hero: #ffffff; --on-hero-2: rgba(255, 255, 255, 0.66);
+    --signal: #c72f24; --signal-soft: rgba(199, 47, 36, 0.1); --scrim: rgba(16, 16, 16, 0.28);
+    --hatch: repeating-linear-gradient(135deg, rgba(16, 16, 16, 0.14) 0 2px, transparent 2px 7px);
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c0c0c; --surface: #171717; --surface-2: #202020; --surface-3: #2b2b2b;
+    --ink: #f3f3f3; --ink-2: #bdbdbd; --ink-3: #989898; --line: #2e2e2e; --line-2: #484848;
+    --hero: #f3f3f3; --on-hero: #101010; --on-hero-2: rgba(16, 16, 16, 0.66);
+    --signal: #f05848; --signal-soft: rgba(240, 88, 72, 0.16); --scrim: rgba(0, 0, 0, 0.5);
+    --hatch: repeating-linear-gradient(135deg, rgba(243, 243, 243, 0.16) 0 2px, transparent 2px 7px);
+  }
+}
