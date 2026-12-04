@@ -220,6 +220,8 @@
 .tile { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--surface-2); color: var(--ink); font-weight: 650; font-size: 14px; letter-spacing: -0.02em; border: 1px solid var(--line); }
 .tile.ink { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .tile.sm { width: 28px; height: 28px; border-radius: 9px; font-size: 11px; }
+.tile.logo { background: #fff; border-color: var(--line); }
+.tile.logo img { width: 60%; height: 60%; object-fit: contain; pointer-events: none; }
 
 .kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--line-2); font-size: 11px; font-weight: 600; color: var(--ink-3); background: var(--surface); }
 

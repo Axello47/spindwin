@@ -1,9 +1,9 @@
 import { addDays, differenceInCalendarDays, format, startOfDay } from 'date-fns';
 import { CalendarClock, Plus, Wallet, Receipt } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { Button, CountUp, useNow } from '../components/ui';
+import { Button, CountUp, SubTile, useNow } from '../components/ui';
 import { enterView } from '../lib/motion';
-import { PRESETS, monogram } from '../lib/presets';
+import { PRESETS } from '../lib/presets';
 import { useSubs } from '../lib/selectors';
 import { cycleLabel, fmtMoney, monthlyCost, nextRenewal, parseYmd } from '../lib/time';
 import { useData } from '../store/data';
@@ -67,7 +67,7 @@ export default function Subscriptions() {
               const n = differenceInCalendarDays(date, today);
               return (
                 <button key={s.id} type="button" className={`strip-mark ${n <= 3 ? 'soon' : ''}`} style={{ left: `${(n / 30) * 100}%` }} onClick={() => open({ type: 'sub', id: s.id })} aria-label={`${s.name} renews ${format(date, 'd MMM')}`}>
-                  <span className="tile sm">{monogram(s.name, s.service_key)}</span>
+                  <SubTile small name={s.name} serviceKey={s.service_key} />
                 </button>
               );
             })}
@@ -82,7 +82,7 @@ export default function Subscriptions() {
           <div className="preset-grid">
             {PRESETS.map((p) => (
               <button key={p.key} type="button" className="preset" onClick={() => quickAdd(p.key)}>
-                <span className="tile">{p.mono}</span>
+                <SubTile name={p.name} serviceKey={p.key} />
                 <span className="pn">{p.name}</span>
                 <span className="pp tnum">{fmtMoney(p.price)}/{cycleLabel[p.cycle]}</span>
               </button>
@@ -101,7 +101,7 @@ export default function Subscriptions() {
             const trialDays = trialEnd ? differenceInCalendarDays(trialEnd, today) : null;
             return (
               <button key={s.id} type="button" className={`sub-row ${inactive ? 'inactive' : ''}`} onClick={() => open({ type: 'sub', id: s.id })}>
-                <span className="tile">{monogram(s.name, s.service_key)}</span>
+                <SubTile name={s.name} serviceKey={s.service_key} />
                 <span className="sr-main">
                   <span className="t">{s.name}</span>
                   <span className="m">{s.plan ? `${s.plan} · ` : ''}{s.status === 'trial' ? 'Free trial' : s.status === 'active' ? (s.auto_renew ? 'Auto-renews' : 'Ends, no auto-renew') : s.status === 'paused' ? 'Paused' : 'Cancelled'}</span>

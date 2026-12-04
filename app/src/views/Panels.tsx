@@ -2,9 +2,9 @@ import { addDays, format, startOfDay } from 'date-fns';
 import { Play, Plus, Scissors, Square, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { dateOnly } from '../components/TaskLine';
-import { Button, Check, Field, IconButton, Segmented, Sheet } from '../components/ui';
+import { Button, Check, Field, IconButton, Segmented, Sheet, SubTile } from '../components/ui';
 import { planRange } from '../lib/planner';
-import { PRESETS, monogram } from '../lib/presets';
+import { PRESETS } from '../lib/presets';
 import { occurrences, recurrenceLabel } from '../lib/recurrence';
 import { entryMs, taskTrackedMs, useEntries, useEvents, useTasks } from '../lib/selectors';
 import { CURRENCIES } from '../lib/presets';
@@ -287,7 +287,7 @@ function SubPanel({ id, onClose, open }: { id?: string; onClose: () => void; ope
         <div className="preset-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(118px, 1fr))' }}>
           {PRESETS.map((p) => (
             <button key={p.key} type="button" className="preset" onClick={() => { setF({ ...blank, service_key: p.key, name: p.name, plan: p.plan, price: String(p.price), cycle: p.cycle }); setPicked(true); }}>
-              <span className="tile">{p.mono}</span><span className="pn">{p.name}</span><span className="pp tnum">{fmtMoney(p.price)}/{cycleLabel[p.cycle]}</span>
+              <SubTile name={p.name} serviceKey={p.key} /><span className="pn">{p.name}</span><span className="pp tnum">{fmtMoney(p.price)}/{cycleLabel[p.cycle]}</span>
             </button>
           ))}
           <button type="button" className="preset custom" onClick={() => setPicked(true)}>
@@ -306,7 +306,7 @@ function SubPanel({ id, onClose, open }: { id?: string; onClose: () => void; ope
       <Button onClick={submit}>{id ? 'Save' : 'Add'}</Button>
     </>}>
       <form className="stack" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div className="hstack"><span className="tile">{monogram(f.name || '?', f.service_key)}</span><span className="muted">{f.service_key ? 'Preset' : 'Custom'}</span></div>
+        <div className="hstack"><SubTile name={f.name || '?'} serviceKey={f.service_key} /><span className="muted">{f.service_key ? 'Preset' : 'Custom'}</span></div>
         <Field label="Name" htmlFor="s-name" error={err}><input id="s-name" className="input" value={f.name} onChange={(e) => { set('name', e.target.value); setErr(null); }} maxLength={80} /></Field>
         <Field label="Plan (optional)" htmlFor="s-plan"><input id="s-plan" className="input" value={f.plan} onChange={(e) => set('plan', e.target.value)} maxLength={60} /></Field>
         <div className="row-2">

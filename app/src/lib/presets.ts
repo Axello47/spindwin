@@ -39,3 +39,6 @@ export function monogram(name: string, key?: string | null): string {
 }
 
 export const CURRENCIES = ['USD', 'EUR', 'GBP', 'RWF', 'KES', 'UGX', 'TZS', 'NGN', 'ZAR', 'CAD', 'AUD', 'INR'];
+
+/** Real logo for a preset (public/brands/<key>.svg); trademarks of their owners, used only to identify the service. */
+export const brandLogo = (key?: string | null): string | null => (presetByKey(key) ? `/brands/${key}.svg` : null);

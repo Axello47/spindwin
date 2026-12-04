@@ -1,3 +1,4 @@
+import { brandLogo, monogram } from '../lib/presets';
 import { Check as CheckIcon, Info, Undo2, Bell, X } from 'lucide-react';
 import {
   forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState,
@@ -258,4 +259,14 @@ export function useNow(intervalMs = 30_000) {
     return () => window.clearInterval(id);
   }, [intervalMs]);
   return now;
+}
+
+/* ---------------- Subscription tile: real logo for presets, monogram otherwise ---------------- */
+export function SubTile({ name, serviceKey, small }: { name: string; serviceKey?: string | null; small?: boolean }) {
+  const logo = brandLogo(serviceKey);
+  return (
+    <span className={`tile${small ? ' sm' : ''}${logo ? ' logo' : ''}`} aria-hidden="true">
+      {logo ? <img src={logo} alt="" draggable={false} /> : monogram(name, serviceKey)}
+    </span>
+  );
 }

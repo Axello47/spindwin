@@ -15,10 +15,15 @@ const DAY = [
 ];
 
 const SUBS = [
-  ['N', 'Netflix'], ['Sp', 'Spotify'], ['YT', 'YouTube Premium'], ['D+', 'Disney+'], ['Pr', 'Prime Video'],
-  ['AM', 'Apple Music'], ['tv', 'Apple TV+'], ['iC', 'iCloud+'], ['G1', 'Google One'], ['Mx', 'Max'],
-  ['GPT', 'ChatGPT Plus'], ['GP', 'Game Pass'], ['PS', 'PlayStation Plus'], ['365', 'Microsoft 365'], ['Ca', 'Canva Pro'],
+  ['netflix', 'Netflix'], ['spotify', 'Spotify'], ['youtube', 'YouTube Premium'], ['disney', 'Disney+'], ['prime', 'Prime Video'],
+  ['apple_music', 'Apple Music'], ['apple_tv', 'Apple TV+'], ['icloud', 'iCloud+'], ['google_one', 'Google One'], ['max', 'Max'],
+  ['chatgpt', 'ChatGPT Plus'], ['gamepass', 'Game Pass'], ['psplus', 'PlayStation Plus'], ['m365', 'Microsoft 365'], ['canva', 'Canva Pro'],
 ];
+
+/* Service logos are trademarks of their owners, shown only to identify the services. */
+const Logo = ({ k, size = 40 }: { k: string; size?: number }) => (
+  <span className="logo" style={{ width: size, height: size }}><img src={`/brands/${k}.svg`} alt="" width={size * 0.6} height={size * 0.6} loading="lazy" /></span>
+);
 
 const KINETIC = 'Spindwin keeps your calendar, breaks big work into small tasks, times every study block and shift, warns you before a subscription renews, and checks in every morning, even when nothing’s planned.';
 
@@ -44,6 +49,7 @@ export default function Home() {
         <section className="hero">
           <HeroFlux />
           <div className="wrap hero-in">
+            <p className="hero-kicker" data-rise-after>Free · Windows · Android soon</p>
             <h1 className="hero-h" data-rise>
               <span className="line"><span>Settle your day</span></span>
               <span className="line"><span>before it settles you.</span></span>
@@ -70,7 +76,7 @@ export default function Home() {
               <span className="muted">Chemistry revision</span>
             </div>
             <div className="frag frag-renew" aria-hidden="true">
-              <span className="tile">N</span>
+              <Logo k="netflix" />
               <div><b>Netflix renews in 3 days</b><p>$17.99 · monthly</p></div>
             </div>
           </div>
@@ -126,18 +132,18 @@ export default function Home() {
                 {Array.from({ length: 30 }).map((_, i) => <i key={i} data-due={i === 1 || i === 3 ? 'soon' : [9, 14, 21, 27].includes(i) ? 'yes' : undefined} />)}
               </div>
               <ul className="renew-list">
-                <li><span className="tile">Mx</span><span><b>Max</b><small>Standard</small></span><em className="sig">Trial ends tomorrow</em><span className="p tnum">$16.99</span></li>
-                <li><span className="tile">N</span><span><b>Netflix</b><small>Standard</small></span><em className="sig">In 3 days</em><span className="p tnum">$17.99</span></li>
-                <li><span className="tile">Sp</span><span><b>Spotify</b><small>Individual</small></span><em>In 9 days</em><span className="p tnum">$11.99</span></li>
-                <li><span className="tile">365</span><span><b>Microsoft 365</b><small>Personal · yearly</small></span><em>In 27 days</em><span className="p tnum">$99.99</span></li>
+                <li><Logo k="max" /><span><b>Max</b><small>Standard</small></span><em className="sig">Trial ends tomorrow</em><span className="p tnum">$16.99</span></li>
+                <li><Logo k="netflix" /><span><b>Netflix</b><small>Standard</small></span><em className="sig">In 3 days</em><span className="p tnum">$17.99</span></li>
+                <li><Logo k="spotify" /><span><b>Spotify</b><small>Individual</small></span><em>In 9 days</em><span className="p tnum">$11.99</span></li>
+                <li><Logo k="m365" /><span><b>Microsoft 365</b><small>Personal · yearly</small></span><em>In 27 days</em><span className="p tnum">$99.99</span></li>
               </ul>
               <div className="renew-foot"><span>Monthly total</span><b className="tnum">$55.30</b></div>
             </div>
           </div>
           <div className="marquee" aria-label="Services with presets">
             <div className="marquee-track">
-              {[...SUBS, ...SUBS].map(([m, n], i) => (
-                <span className="mq-item" key={i} aria-hidden={i >= SUBS.length}><span className="tile">{m}</span>{n}</span>
+              {[...SUBS, ...SUBS].map(([k, n], i) => (
+                <span className="mq-item" key={i} aria-hidden={i >= SUBS.length}><Logo k={k} />{n}</span>
               ))}
             </div>
           </div>
