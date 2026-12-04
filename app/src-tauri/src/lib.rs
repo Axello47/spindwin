@@ -173,6 +173,15 @@ pub fn run() {
                 }
                 build_tray(app)?;
                 start_reminder_loop(app.handle().clone());
+                // On small screens (e.g. 1366×768 laptops) the default size doesn't fit: maximize instead.
+                if let Some(w) = app.get_webview_window("main") {
+                    if let (Ok(Some(m)), Ok(size)) = (w.current_monitor(), w.outer_size()) {
+                        let work = m.work_area().size;
+                        if size.width > work.width || size.height + 40 > work.height {
+                            let _ = w.maximize();
+                        }
+                    }
+                }
                 if std::env::args().any(|a| a == "--minimized") {
                     if let Some(w) = app.get_webview_window("main") {
                         let _ = w.hide();
