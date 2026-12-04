@@ -17,6 +17,10 @@ User rules (from `~/.claude/CLAUDE.md`):
 - [x] Tauri v2 app scaffolded in `app/` (React 19, Vite 8, TS 6). Rust shell written: tray, close-to-tray, reminder thread, deep links, single instance, autostart `--minimized`.
 - [x] Toolchain: Rust 1.98 with Android targets, Android SDK at `C:\Users\macax\AppData\Local\Android\Sdk` (NDK 27.3.13750724, build-tools 35, platform 35), JDK 21. This Claude process may lack the env vars, so export them inline (§8).
 - [x] References captured: `~/Documents/GitHub/design-references/clivo-overview/` (REFERENCE.md + frames) and `.../castfy-site/frames`.
+- [x] Logo: user picked **A** (`brand/logo-a.svg` = `brand/app-icon.svg`); icons generated with `npx tauri icon ../brand/app-icon.svg` (desktop + Android mipmaps).
+- [x] App UI built (all §4 screens, panels, auth, onboarding, palette, reminders pipeline). `tsc` is clean, `vite build` passes, and browser QA (guest mode + seeded data via `scratchpad/scout/qa-app.cjs`) shows no console errors. Screenshots are in `app/qa/` (gitignored). The Rust shell compiles (`cargo build`).
+- [x] Git: local repo on `main`, first commit `286aa3c`. Not pushed yet.
+- **Paused 2026-12-04 14:31 (session limit).** Resume at: §7 website (`site/`, Next.js), then §8 builds (`npm run tauri build`, android init + signing), the GitHub repo + release, Vercel, §2 auth config/templates/Google client, §9 design-reviewer, and §10 email answer.
 
 ## 1. Repo layout
 ```
@@ -40,7 +44,8 @@ spindwin/
 
 ## 2. Backend tasks (Supabase)
 - [ ] Auth config via Composio `SUPABASE_UPDATE_PROJECT_AUTH_CONFIG` (baseline with `SUPABASE_GETS_PROJECT_S_AUTH_CONFIG` first; send only these fields): `site_url=https://spindwin.vercel.app` (fix after the Vercel URL is known), `uri_allow_list="https://spindwin.vercel.app/**,spindwin://**,http://localhost:1420/**,http://tauri.localhost/**"`, `mailer_autoconfirm=false`, `password_min_length=8`, `mailer_otp_length=6`, `mailer_otp_exp=3600`.
-- [ ] Email templates showing the **6-digit code** `{{ .Token }}` (black and white HTML, one big code, a one-line explanation). Send a PATCH through `COMPOSIO_PROXY_EXECUTE` to `/v1/projects/iovznufvmnncxavgvsjr/config/auth` with `mailer_subjects_confirmation`, `mailer_templates_confirmation_content`, `mailer_subjects_recovery`, `mailer_templates_recovery_content`, `mailer_subjects_email_change`, `mailer_templates_email_change_content`.
+- [x] Auth config applied 2026-12-04 (site_url, allow list, OTP 6 digits/1h, min password 8). Use Composio account `supabase_ajari-gaul` explicitly (two supabase accounts are connected; PROXY_EXECUTE hits the wrong one → 403).
+- [ ] BLOCKED until custom SMTP: Supabase silently ignores custom templates on the built-in mailer. The PATCH below was sent and dropped. Re-send it right after SMTP (Brevo) is set. Email templates showing the **6-digit code** `{{ .Token }}` (black and white HTML, one big code, a one-line explanation). Send a PATCH through `COMPOSIO_PROXY_EXECUTE` to `/v1/projects/iovznufvmnncxavgvsjr/config/auth` with `mailer_subjects_confirmation`, `mailer_templates_confirmation_content`, `mailer_subjects_recovery`, `mailer_templates_recovery_content`, `mailer_subjects_email_change`, `mailer_templates_email_change_content`.
 - [ ] Google provider: create the OAuth client in Google Cloud Console using desktop control in the user's browser: project "Spindwin" → Google Auth Platform → Branding (name Spindwin, support email) → Audience External → **Publish app** (only basic scopes, so no review is needed) → Clients → Create → Web application → redirect URI `https://iovznufvmnncxavgvsjr.supabase.co/auth/v1/callback`. Then PATCH `external_google_enabled=true`, `external_google_client_id`, `external_google_secret`. Store the id and secret in `.secrets/google-oauth.json`.
 - [ ] Optional migration 0002: `waitlist(email text primary key, platform text default 'android', created_at)` with an anon **insert-only** policy, used by the site's "Android: notify me".
 - Note: Supabase's built-in mailer only delivers to org team members. Real users need custom SMTP (§10). Google sign-in works without it.
