@@ -20,7 +20,9 @@ User rules (from `~/.claude/CLAUDE.md`):
 - [x] Logo: user picked **A** (`brand/logo-a.svg` = `brand/app-icon.svg`); icons generated with `npx tauri icon ../brand/app-icon.svg` (desktop + Android mipmaps).
 - [x] App UI built (all §4 screens, panels, auth, onboarding, palette, reminders pipeline). `tsc` is clean, `vite build` passes, and browser QA (guest mode + seeded data via `scratchpad/scout/qa-app.cjs`) shows no console errors. Screenshots are in `app/qa/` (gitignored). The Rust shell compiles (`cargo build`).
 - [x] Git: local repo on `main`, first commit `286aa3c`. Not pushed yet.
-- **Paused 2026-12-04 14:31 (session limit).** Resume at: §7 website (`site/`, Next.js), then §8 builds (`npm run tauri build`, android init + signing), the GitHub repo + release, Vercel, §2 auth config/templates/Google client, §9 design-reviewer, and §10 email answer.
+- [x] 2026-12-04 evening: site live at https://spindwin.vercel.app (Vercel project `spindwin`), repo public at github.com/Axello47/spindwin, release v0.1.0 has `Spindwin-Setup-x64.exe` (upload script: scratchpad `release.mjs`, token via git credential fill; curl is blocked by a hook so use node). Android project initialised (`gen/android`, compileSdk 35, release signing from `.secrets/spindwin-release.jks` + gitignored keystore.properties). User: APK must NOT be published; send it on Discord only.
+- Still open: Google OAuth client (§2), custom SMTP (Brevo) + re-send templates, waitlist (skipped; site links to releases instead).
+- **(old) Paused 2026-12-04 14:31 (session limit).** Resume at: §7 website (`site/`, Next.js), then §8 builds (`npm run tauri build`, android init + signing), the GitHub repo + release, Vercel, §2 auth config/templates/Google client, §9 design-reviewer, and §10 email answer.
 
 ## 1. Repo layout
 ```

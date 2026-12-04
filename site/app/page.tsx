@@ -3,6 +3,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Motion } from '@/components/Motion';
 import { FeatureTabs } from '@/components/FeatureTabs';
+import { HeroFlux } from '@/components/Theme';
 import { Mark, GitHubIcon, WindowsIcon } from '@/components/Mark';
 import { DOWNLOAD_URL, GITHUB_URL, RELEASES_URL, VERSION } from '@/lib/site';
 
@@ -41,8 +42,8 @@ export default function Home() {
       <main id="top">
         {/* ---------- Hero ---------- */}
         <section className="hero">
+          <HeroFlux />
           <div className="wrap hero-in">
-            <p className="hero-kicker" data-rise-after><span className="dot" aria-hidden="true" />Free · Windows · Android soon</p>
             <h1 className="hero-h" data-rise>
               <span className="line"><span>Settle your day</span></span>
               <span className="line"><span>before it settles you.</span></span>

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Mark, GitHubIcon, WindowsIcon } from './Mark';
 import { DOWNLOAD_URL, GITHUB_URL } from '@/lib/site';
+import { ThemeToggle } from './Theme';
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -26,6 +27,7 @@ export function Header() {
           <a href="/#faq">FAQ</a>
         </nav>
         <div className="hdr-cta">
+          <ThemeToggle />
           <a className="icon-link" href={GITHUB_URL} aria-label="Spindwin on GitHub"><GitHubIcon /></a>
           <a className="btn btn-ink" href={DOWNLOAD_URL}><WindowsIcon /><span className="lbl-long">Download for Windows</span><span className="lbl-short">Download</span></a>
         </div>
