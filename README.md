@@ -50,3 +50,7 @@ Copy your own Supabase URL and anon key into `app/.env.local`. Signing keys and 
 ## Status
 
 Active development, currently v0.2.x.
+
+## License
+
+Spindwin is source-available under the [Functional Source License 1.1 (Apache 2.0 future license)](LICENSE.md). You can read, run and modify the code for any purpose except building a competing product or service. Each release becomes Apache 2.0 two years after it ships.

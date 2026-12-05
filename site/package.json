@@ -21,5 +21,6 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^5"
-  }
+  },
+  "license": "FSL-1.1-ALv2"
 }
