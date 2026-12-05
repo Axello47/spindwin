@@ -66,7 +66,8 @@ export async function POST(req: Request) {
       text: `You're in.\n\nYour Spindwin beta code: ${code}\n\n1. Install: ${DOWNLOAD_URL} (Windows) or ${ANDROID_URL} (Android)\n2. Create an account with this email\n3. Enter your code\n${DISCORD_URL ? `\nJoin the Discord: ${DISCORD_URL}\n` : ''}`,
       html: emailHtml(code),
     });
-  } catch {
+  } catch (err) {
+    console.error('[join] smtp failed', err instanceof Error ? err.message : err);
     return Response.json({ error: 'We couldn’t send the email. Try again in a minute.' }, { status: 502 });
   }
   return Response.json({ ok: true });
