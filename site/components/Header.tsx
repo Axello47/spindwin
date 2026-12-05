@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Mark, GitHubIcon, WindowsIcon } from './Mark';
-import { DOWNLOAD_URL, GITHUB_URL } from '@/lib/site';
+import { Mark, DiscordIcon, GitHubIcon, WindowsIcon } from './Mark';
+import { DISCORD_URL, DOWNLOAD_URL, GITHUB_URL } from '@/lib/site';
 import { ThemeToggle } from './Theme';
 
 export function Header() {
@@ -29,6 +29,7 @@ export function Header() {
         </nav>
         <div className="hdr-cta">
           <ThemeToggle />
+          <a className="icon-link" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" aria-label="Join the Spindwin Discord"><DiscordIcon size={20} /></a>
           <a className="icon-link" href={GITHUB_URL} aria-label="Spindwin on GitHub"><GitHubIcon /></a>
           <a className="btn btn-ink" href={DOWNLOAD_URL}><WindowsIcon /><span className="lbl-long">Download for Windows</span><span className="lbl-short">Download</span></a>
         </div>
