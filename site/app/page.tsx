@@ -1,3 +1,4 @@
+import { JoinBeta } from '@/components/JoinBeta';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Header } from '@/components/Header';
@@ -50,17 +51,16 @@ export default function Home() {
         <section className="hero">
           <HeroFlux />
           <div className="wrap hero-in">
-            <p className="hero-kicker" data-rise-after>Free beta · Windows · Android soon</p>
+            <p className="hero-kicker" data-rise-after>Private beta · Windows · Android</p>
             <h1 className="hero-h" data-rise>
               <span className="line"><span>Settle your day</span></span>
               <span className="line"><span>before it settles you.</span></span>
             </h1>
             <p className="hero-sub" data-rise-after>Spindwin plans your day with you, times every task and study block, and checks in each morning so your day never runs empty.</p>
             <div className="hero-ctas" data-rise-after>
-              <a className="btn btn-ink btn-lg" href={DOWNLOAD_URL}><WindowsIcon size={18} />Download for Windows</a>
-              <a className="btn btn-line btn-lg" href={GITHUB_URL}><GitHubIcon />View on GitHub</a>
+              <JoinBeta id="hero" />
             </div>
-            <p className="hero-meta" data-rise-after>Windows 10/11 · 64-bit · v{VERSION} beta · free · By downloading you agree to the <Link href="/terms">Terms</Link></p>
+            <p className="hero-meta" data-rise-after>Free during the beta · We email you a code, the download links and our Discord · <a href={DOWNLOAD_URL}>Already have a code? Download</a> · <Link href="/terms">Terms</Link></p>
           </div>
 
           <div className="wrap stage">
