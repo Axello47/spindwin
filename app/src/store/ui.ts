@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { pushBack } from '../lib/back';
 import type { EventRow, View } from '../lib/types';
 
 export type Panel =
@@ -42,11 +43,12 @@ interface UIState {
 }
 
 let seq = 1;
+let releaseView: (() => void) | null = null;
 const savedTheme = (localStorage.getItem('spindwin:theme') as ThemePref | null) ?? 'system';
 const savedView = (localStorage.getItem('spindwin:view') as View | null) ?? 'today';
 
 export const useUI = create<UIState>((set, get) => ({
-  view: savedView === 'settings' ? 'today' : savedView,
+  view: savedView === 'settings' || savedView === 'notifications' ? 'today' : savedView,
   prevView: null,
   theme: savedTheme,
   panel: null,
@@ -59,6 +61,12 @@ export const useUI = create<UIState>((set, get) => ({
   go(v) {
     if (v === get().view) return;
     localStorage.setItem('spindwin:view', v);
+    // Back from any other tab returns to Today; Back on Today leaves the app.
+    if (v !== 'today' && !releaseView) {
+      releaseView = pushBack(backToToday);
+    } else if (v === 'today' && releaseView) {
+      const r = releaseView; releaseView = null; r();
+    }
     set({ prevView: get().view, view: v });
   },
   setTheme(t) {
@@ -86,6 +94,13 @@ export const useUI = create<UIState>((set, get) => ({
     set((s) => ({ fired: [r, ...s.fired.filter((f) => f.id !== r.id)].slice(0, 30) }));
   },
 }));
+
+function backToToday() {
+  releaseView = null;
+  localStorage.setItem('spindwin:view', 'today');
+  useUI.setState((s) => ({ prevView: s.view, view: 'today' }));
+}
+if (useUI.getState().view !== 'today') releaseView = pushBack(backToToday);
 
 /** Resolve the effective theme and apply it to <html>. */
 export function resolvedTheme(pref: ThemePref): 'light' | 'dark' {

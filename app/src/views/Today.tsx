@@ -14,6 +14,8 @@ import { useData } from '../store/data';
 import { useSession } from '../store/session';
 import { useUI } from '../store/ui';
 
+const NARROW = window.matchMedia('(max-width: 480px)').matches;
+
 const SUGGESTIONS = ['Study 2h at 4pm', 'Gym tonight', 'Reply to emails 30m', 'Plan tomorrow 15m'];
 
 export function SettleBar({ autoFocus = false }: { autoFocus?: boolean }) {
@@ -42,7 +44,7 @@ export function SettleBar({ autoFocus = false }: { autoFocus?: boolean }) {
         <input
           id="settle-input"
           className="settle-input"
-          placeholder="What do you wanna settle today?"
+          placeholder={NARROW ? "What will you settle today?" : "What do you wanna settle today?"}
           value={text}
           onChange={(e) => setText(e.target.value)}
           autoComplete="off"

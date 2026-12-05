@@ -233,3 +233,5 @@
 .stack { display: grid; gap: 12px; }
 .hstack { display: flex; align-items: center; gap: 10px; }
 .wrap { flex-wrap: wrap; }
+/* Wordmark logos read too small at 60%: give them the full tile width */
+.tile.logo img[src$="/disney.svg"], .tile.logo img[src$="/prime.svg"], .tile.logo img[src$="/max.svg"] { width: 84%; height: 84%; }

@@ -89,7 +89,7 @@
   .greet { font-size: 30px; line-height: 34px; }
   .page-title { font-size: 24px; line-height: 28px; }
   .ministats { gap: 16px; }
-  .head-actions .btn .lbl { display: none; }
+  .head-actions .btn:has(svg) .lbl { display: none; }
   .head-actions .btn { padding: 0 12px; }
 }
 
@@ -124,3 +124,50 @@
 }
 .beta-tag.on-hero { color: var(--on-hero); opacity: 0.85; }
 @media (max-width: 520px) { .brand .beta-tag { display: none; } }
+
+/* ---------- Phone fixes (found testing on a Galaxy A24) ---------- */
+@media (pointer: coarse) {
+  .main { scrollbar-width: none; scrollbar-gutter: auto; }
+  .main::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 767px) {
+  /* active tab sits inside the bar, not on its edge */
+  .bottomnav .pillnav { padding: 6px; }
+  .bottomnav .pillnav-active { inset: 6px; }
+  .bottomnav .pillnav button { height: 48px; }
+  /* card headers: title + action on one line, the detail line underneath */
+  .card-head { flex-wrap: wrap; row-gap: 2px; }
+  .card-head > .sub { order: 3; flex-basis: 100%; }
+  .card-head > h2, .card-head > h3 { flex: 1; white-space: nowrap; }
+  /* stat rows: an even three-column grid instead of a ragged wrap */
+  .ministats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+  .ministat { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+  .ministat .ic { width: 32px; height: 32px; }
+  .ministat .ic svg { width: 16px; height: 16px; }
+  .ministat b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Notifications page (phones) */
+.nf-list { list-style: none; padding: 0; margin: 4px 0 0; display: grid; }
+.nf-item { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.nf-item:first-child { border-top: 0; }
+.nf-item[data-past] { opacity: 0.72; }
+.nf-when { display: grid; gap: 2px; font-size: 12px; color: var(--ink-3); }
+.nf-when b { font-size: 15px; color: var(--ink); font-weight: 600; }
+.nf-text { display: grid; gap: 3px; min-width: 0; }
+.nf-text b { font-size: 14px; line-height: 19px; font-weight: 600; }
+.nf-text span { font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.nf-foot { display: flex; align-items: center; gap: 12px; }
+.nf-foot svg { width: 18px; height: 18px; color: var(--ink-2); flex: none; }
+.nf-foot p { flex: 1; font-size: 14px; color: var(--ink-2); }
+
+/* Bottom bar with the + in the true centre: 2 tabs | + | 3 tabs, both sides 3fr wide */
+@media (max-width: 767px) {
+  .bottomnav { display: block; }
+  .bottomnav .pillnav { display: flex; width: 100%; }
+  .bottomnav .pillnav-list, .bottomnav .pillnav-active { display: grid; grid-template-columns: 1.5fr 1.5fr 64px 1fr 1fr 1fr; gap: 0; }
+  .bottomnav .pillnav-list > :nth-child(3), .bottomnav .pillnav-active > :nth-child(3) { grid-column: 4; }
+  .bottomnav .pillnav button { min-width: 0; }
+  .bottomnav .fab { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; z-index: 1; }
+  .bottomnav .fab:active { transform: translate(-50%, -50%) scale(0.94); }
+}

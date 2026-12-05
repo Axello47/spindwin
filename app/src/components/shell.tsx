@@ -96,9 +96,16 @@ function BellButton() {
   const [seen, setSeen] = useState(0);
   const ref = useRef<HTMLButtonElement>(null);
   const unread = fired.length > seen;
+  const go = useUI((s) => s.go);
+  const view = useUI((s) => s.view);
+  const phone = () => window.matchMedia('(max-width: 767px)').matches;
   return (
     <>
-      <IconButton ref={ref} label="Notifications" dot={unread} onClick={() => { setOpen((o) => !o); setSeen(fired.length); }}>
+      <IconButton ref={ref} label="Notifications" dot={unread} aria-pressed={view === 'notifications' || undefined} onClick={() => {
+        setSeen(fired.length);
+        if (phone()) { go(view === 'notifications' ? 'today' : 'notifications'); return; }
+        setOpen((o) => !o);
+      }}>
         <Bell />
       </IconButton>
       <Popover anchor={ref} open={open} onClose={() => setOpen(false)}>

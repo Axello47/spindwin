@@ -89,4 +89,4 @@ export interface Occurrence {
   key: string;
 }
 
-export type View = 'today' | 'calendar' | 'tasks' | 'time' | 'subscriptions' | 'settings';
+export type View = 'today' | 'calendar' | 'tasks' | 'time' | 'subscriptions' | 'settings' | 'notifications';

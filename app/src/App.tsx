@@ -15,6 +15,7 @@ import Auth from './views/Auth';
 import Calendar from './views/Calendar';
 import Onboarding, { onboardedKey } from './views/Onboarding';
 import { Panels } from './views/Panels';
+import Notifications from './views/Notifications';
 import Settings from './views/Settings';
 import Subscriptions from './views/Subscriptions';
 import Tasks from './views/Tasks';
@@ -115,6 +116,7 @@ function Main() {
       {view === 'time' && <Time key="time" />}
       {view === 'subscriptions' && <Subscriptions key="subscriptions" />}
       {view === 'settings' && <Settings key="settings" />}
+      {view === 'notifications' && <Notifications key="notifications" />}
     </main>
   );
 }

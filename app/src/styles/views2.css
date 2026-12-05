@@ -115,3 +115,8 @@
 .timelog li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
 .timelog li:last-child { border-bottom: 0; }
 .confirm-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--signal); font-weight: 550; }
+/* Phones: the delete confirmation gets its own row so nothing jumps under your finger */
+@media (max-width: 767px) {
+  .panel-foot:has(.confirm-inline) { flex-wrap: wrap; }
+  .panel-foot .confirm-inline { flex-basis: 100%; flex-wrap: nowrap; }
+}

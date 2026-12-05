@@ -1,3 +1,4 @@
+import { useBackClose } from '../lib/back';
 import { CalendarPlus, CreditCard, House, ListChecks, Play, Search, Settings, Timer, WandSparkles, CalendarDays, Moon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEvents, useSubs, useTasks } from '../lib/selectors';
@@ -10,6 +11,7 @@ interface Item { id: string; group: string; label: string; meta?: string; icon: 
 // Opened by keyboard many times a day, so it appears instantly (no animation).
 export function CommandPalette() {
   const openPal = useUI((s) => s.palette);
+  useBackClose(openPal, () => setPalette(false));
   const setPalette = useUI((s) => s.setPalette);
   const go = useUI((s) => s.go);
   const open = useUI((s) => s.open);

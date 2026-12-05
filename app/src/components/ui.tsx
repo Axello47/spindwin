@@ -1,4 +1,5 @@
 import { brandLogo, monogram } from '../lib/presets';
+import { useBackClose } from '../lib/back';
 import { Check as CheckIcon, Info, Undo2, Bell, X } from 'lucide-react';
 import {
   forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState,
@@ -158,6 +159,7 @@ export function Sheet({ open, onClose, title, children, footer, labelledBy }: {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [shown, onClose]);
+  useBackClose(open, onClose);
   if (!mounted) return null;
   return createPortal(
     <>
@@ -208,6 +210,7 @@ export function Popover({ anchor, open, onClose, children, align = 'end', width 
     setPos(align === 'end' ? { top, right: Math.max(8, window.innerWidth - a.right) } : { top, left: Math.max(8, a.left) });
   }, [anchor, align]);
   useLayoutEffect(() => { if (open) place(); }, [open, place]);
+  useBackClose(open, onClose);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {

@@ -11,6 +11,8 @@ import type { Task } from '../lib/types';
 import { useData } from '../store/data';
 import { useUI } from '../store/ui';
 
+const NARROW = window.matchMedia('(max-width: 480px)').matches;
+
 type Filter = 'today' | 'upcoming' | 'someday' | 'done' | 'all';
 const DEFAULT_TAGS = ['Study', 'Work', 'Personal'];
 
@@ -105,7 +107,7 @@ export default function Tasks() {
 
         <form className="task-add" onSubmit={(e) => { e.preventDefault(); add(); }}>
           <label htmlFor="task-add" className="sr-only">Add a task</label>
-          <input id="task-add" className="input" placeholder={'Add a task, like "essay intro 1h tomorrow"'} value={text} onChange={(e) => setText(e.target.value)} maxLength={200} autoComplete="off" />
+          <input id="task-add" className="input" placeholder={NARROW ? 'Add a task, like "essay 1h"' : 'Add a task, like "essay intro 1h tomorrow"'} value={text} onChange={(e) => setText(e.target.value)} maxLength={200} autoComplete="off" />
           <button type="submit" className="settle-go" disabled={!parsed} aria-label="Add task"><CornerDownLeft /></button>
           {parsed && <div className="settle-preview">{parsed.chips.map((c) => <span key={c} className="chip sm static">{c === 'Task' ? (filter === 'someday' ? 'Someday' : 'Task') : c}</span>)}</div>}
         </form>
