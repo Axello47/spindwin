@@ -22,6 +22,9 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [notif, setNotif] = useState<'idle' | 'on' | 'off'>('idle');
   const [autostart, setAutostart] = useState(true);
 
+  // Profile arrived from the server with a username already set: skip that step.
+  useEffect(() => { if (step === 0 && profile?.username) setStep(1); }, [step, profile?.username]);
+
   useEffect(() => {
     const u = username.trim();
     if (!u) { setUState('idle'); return; }

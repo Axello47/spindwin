@@ -12,6 +12,8 @@ import { computeReminders, type ReminderItem } from './lib/reminders';
 import { occurrences } from './lib/recurrence';
 import { initTapSounds } from './lib/sound';
 import { live, useData } from './store/data';
+import { supabase } from './lib/supabase';
+import type { Profile } from './lib/types';
 import { initSession, useSession } from './store/session';
 import { applyTheme, useUI } from './store/ui';
 import Auth from './views/Auth';
@@ -155,7 +157,7 @@ export default function App() {
   const go = useUI((s) => s.go);
   const open = useUI((s) => s.open);
   const toast = useUI((s) => s.toast);
-  const [onboarded, setOnboarded] = useState(true);
+  const [onboarded, setOnboarded] = useState<boolean | null>(true);
 
   useLayoutEffect(() => { applyTheme(theme); }, [theme]);
   useEffect(() => {
@@ -176,21 +178,34 @@ export default function App() {
 
   useEffect(() => {
     if (!owner) return;
-    setOnboarded(localStorage.getItem(onboardedKey(owner)) === '1');
+    if (localStorage.getItem(onboardedKey(owner)) === '1') { setOnboarded(true); return; }
+    if (owner === 'guest') { setOnboarded(false); return; }
+    // Signed in on a new device or after a reinstall: the account may already be set up.
+    let alive = true;
+    setOnboarded(null);
+    void supabase.from('profiles').select('*').eq('id', owner).maybeSingle().then(({ data }) => {
+      if (!alive) return;
+      const p = data as Profile | null;
+      if (p && !useData.getState().profileDirty) useData.getState().setProfile(p);
+      const done = !!p?.username && !!p.accepted_terms_at;
+      if (done) localStorage.setItem(onboardedKey(owner), '1');
+      setOnboarded(done);
+    }, () => { if (alive) setOnboarded(false); });
+    return () => { alive = false; };
   }, [owner]);
 
   const inApp = ready && !!session && beta === true && !!owner;
-  useReminderPipeline(inApp && onboarded);
+  useReminderPipeline(inApp && onboarded === true);
   useNativeEvents();
-  useEndAlarms(inApp && onboarded);
-  useAndroidNotifPermission(inApp && onboarded);
+  useEndAlarms(inApp && onboarded === true);
+  useAndroidNotifPermission(inApp && onboarded === true);
   useEffect(() => initTapSounds(), []);
 
   if (!ready) return <div className="boot" aria-label="Loading Spindwin"><Mark size={56} /></div>;
   if (!session) return <><Auth /><Toasts /></>;
   if (beta === null) return <div className="boot" aria-label="Checking access"><Mark size={56} /></div>;
   if (!beta) return <><BetaGate /><UpdateBanner /><Toasts /></>;
-  if (!owner) return <div className="boot"><Mark size={56} /></div>;
+  if (!owner || onboarded === null) return <div className="boot"><Mark size={56} /></div>;
   if (!onboarded) {
     return (
       <>
