@@ -20,30 +20,30 @@ export const NAV: { view: View; label: string; icon: typeof House }[] = [
   { view: 'time', label: 'Time', icon: Timer },
   { view: 'subscriptions', label: 'Subscriptions', icon: CreditCard },
 ];
+/** Phone bar: 3 tabs | + | 3 tabs, icons only. Notifications lives here instead of the top bar. */
+const NAV_MOBILE: typeof NAV = [...NAV, { view: 'notifications', label: 'Notifications', icon: Bell }];
 
 function PillNav({ mobile = false }: { mobile?: boolean }) {
   const view = useUI((s) => s.view);
   const go = useUI((s) => s.go);
   const listRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
-  const idx = NAV.findIndex((n) => n.view === view);
+  const items = mobile ? NAV_MOBILE : NAV;
+  const idx = items.findIndex((n) => n.view === view);
   useClipPill(listRef, layerRef, idx);
-  const label = (n: (typeof NAV)[number]) => (mobile && n.view === 'subscriptions' ? 'Subs' : n.label);
   return (
     <nav className="pillnav" aria-label="Main">
       <div className="pillnav-list" ref={listRef} style={{ position: 'relative' }}>
-        {NAV.map((n) => (
-          <button key={n.view} type="button" aria-current={view === n.view ? 'page' : undefined} onClick={() => go(n.view)}>
-            {mobile && <n.icon aria-hidden="true" />}
-            {label(n)}
+        {items.map((n) => (
+          <button key={n.view} type="button" aria-label={mobile ? n.label : undefined} aria-current={view === n.view ? 'page' : undefined} onClick={() => go(n.view)}>
+            {mobile ? <n.icon aria-hidden="true" /> : n.label}
           </button>
         ))}
       </div>
       <div className="pillnav-active" ref={layerRef} aria-hidden="true">
-        {NAV.map((n) => (
+        {items.map((n) => (
           <button key={n.view} type="button" tabIndex={-1}>
-            {mobile && <n.icon />}
-            {label(n)}
+            {mobile ? <n.icon /> : n.label}
           </button>
         ))}
       </div>
@@ -170,7 +170,7 @@ export function TopBar() {
           <Search /><span className="label">Search</span><span className="kbd">Ctrl K</span>
         </button>
         <ThemeButton />
-        <BellButton />
+        <span className="desk-only"><BellButton /></span>
         <AccountButton />
         {desktop && <WindowControls />}
       </div>
