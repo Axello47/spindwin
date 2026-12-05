@@ -17,3 +17,9 @@ site/out/
 # local QA screenshots
 app/qa/
 dist-local/
+
+# private planning docs (kept local)
+PLAN.md
+PRODUCT.md
+DESIGN.md
+AGENTS.md
