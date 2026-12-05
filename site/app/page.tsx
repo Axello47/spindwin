@@ -34,7 +34,7 @@ const FAQ = [
   ['Does it work offline?', 'Yes. Everything is saved on your device first and syncs when you’re back online. You can also use it without an account, and then your data never leaves your PC.'],
   ['What happens to my data?', 'If you sign in, your plans are stored in a Supabase database that only your account can read. We don’t sell data or show ads. See the Privacy page for details.'],
   ['Windows shows a SmartScreen warning. Is that normal?', 'Yes. Spindwin is new and not code-signed yet, so Windows doesn’t recognise it. Click “More info”, then “Run anyway”. The installer is built straight from the public GitHub code.'],
-  ['When is Android coming?', 'The Android app is being tested now. Watch the GitHub releases page to hear when the first build is out.'],
+  ['How do I get Android?', 'Download the APK from this page on your phone and allow installs from your browser when asked. Updates arrive inside the app.'], ['How do I get a beta code?', 'Enter your email at the top of this page. Your personal code arrives in seconds. Codes are also dropped in our Discord.'],
   ['How do notifications work?', 'On Windows, Spindwin runs quietly in the tray and sends normal Windows notifications for events, tasks due, renewals and your daily check-ins. You choose the times in Settings.'],
   ['Can I use it without a Google account?', 'Yes. Sign up with any email and a password, or skip accounts entirely and keep everything on this device.'],
   ['How do I delete my account?', 'In Settings → Account → Delete account. It removes your profile and every plan, task, timer and subscription from our database straight away.'],
@@ -179,10 +179,10 @@ export default function Home() {
                 <p className="dl-note"><b>SmartScreen warning?</b> Spindwin isn’t code-signed yet. Click <i>More info</i>, then <i>Run anyway</i>.</p>
               </div>
               <div className="dl-card">
-                <div className="dl-top"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48 19.44 6.3a.38.38 0 0 0-.66-.38l-1.87 3.22a11.5 11.5 0 0 0-9.82 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 1.25-1.25A1.25 1.25 0 0 1 7 15.25Zm10 0A1.25 1.25 0 1 1 18.25 14 1.25 1.25 0 0 1 17 15.25Z"/></svg><span className="badge badge-soft">Coming soon</span></div>
+                <div className="dl-top"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48 19.44 6.3a.38.38 0 0 0-.66-.38l-1.87 3.22a11.5 11.5 0 0 0-9.82 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 1.25-1.25A1.25 1.25 0 0 1 7 15.25Zm10 0A1.25 1.25 0 1 1 18.25 14 1.25 1.25 0 0 1 17 15.25Z"/></svg><span className="badge badge-soft">Beta</span></div>
                 <h3>Android</h3>
-                <p>The same app on your phone, with check-ins as real notifications. It’s in testing now.</p>
-                <a className="btn btn-line btn-lg" href={RELEASES_URL}>Watch releases</a>
+                <p>The same app on your phone, with check-ins as real notifications. Installs straight from here, no Play Store needed.</p>
+                <a className="btn btn-line btn-lg" href="/android">Download .apk</a>
               </div>
               <div className="dl-card">
                 <div className="dl-top"><GitHubIcon size={28} /></div>
