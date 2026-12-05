@@ -49,7 +49,7 @@ export async function POST(req: Request) {
 }
 
 async function handle(req: Request): Promise<Response> {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  const ip = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   if (throttled(ip)) return Response.json({ error: 'Too many tries. Wait a few minutes.' }, { status: 429 });
 
   let email = '';
@@ -74,6 +74,18 @@ async function handle(req: Request): Promise<Response> {
   if (!rpc.ok) return Response.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   const code = (await rpc.json()) as string | null;
   if (!code) return Response.json({ ok: true, waitlisted: true });
+
+  // Stops anyone from flooding an inbox (and our sender) through this form. Limits live in the DB.
+  const claim = await fetch(`${SUPABASE_URL}/rest/v1/rpc/claim_join_send`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_email: email, p_ip: ip, p_secret: BETA_ISSUER_SECRET }),
+  });
+  if (!claim.ok) return Response.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
+  const verdict = (await claim.json()) as string;
+  if (verdict === 'email_wait') return Response.json({ error: 'We just sent your code. Check your inbox and spam folder; you can ask again in 10 minutes.' }, { status: 429 });
+  if (verdict === 'email_daily') return Response.json({ error: 'We’ve sent this code 3 times today. Check your spam folder, or ask in our Discord.' }, { status: 429 });
+  if (verdict !== 'ok') return Response.json({ error: 'Too many tries. Wait a while and try again.' }, { status: 429 });
 
   const port = Number(SMTP_PORT || 465);
   const transport = nodemailer.createTransport({ host: SMTP_HOST, port, secure: port === 465, auth: { user: SMTP_USER, pass: SMTP_PASS } });

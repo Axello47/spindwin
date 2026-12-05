@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# In-app APK updater bridge (MainActivity.ApkUpdater) is called from JS.
+-keepclassmembers class com.spindwin.planner.MainActivity$ApkUpdater {
+   @android.webkit.JavascriptInterface <methods>;
+}

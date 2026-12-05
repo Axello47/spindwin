@@ -110,7 +110,7 @@ export async function deleteAccount() {
   await supabase.auth.signOut();
 }
 
-export type RedeemResult = 'ok' | 'already' | 'invalid' | 'expired' | 'used_up';
+export type RedeemResult = 'ok' | 'already' | 'invalid' | 'expired' | 'used_up' | 'locked';
 
 export async function redeemBetaCode(code: string): Promise<RedeemResult> {
   const { data, error } = await supabase.rpc('redeem_beta_code', { p_code: code.trim().toUpperCase() });

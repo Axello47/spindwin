@@ -36,7 +36,7 @@ export const isMobileTauri = () => isTauri && ['android', 'ios'].includes(guessO
 export const SITE_URL = 'https://spindwin.vercel.app';
 export const DISCORD_URL = 'https://discord.gg/Pr3wd7RyEF';
 export const GITHUB_URL = 'https://github.com/Axello47/spindwin';
-export const APP_VERSION = '0.3.2';
+export const APP_VERSION = '0.3.3';
 
 export async function openExternal(url: string) {
   if (isTauri) {

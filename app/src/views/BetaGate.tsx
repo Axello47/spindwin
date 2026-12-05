@@ -10,6 +10,7 @@ const MESSAGES = {
   invalid: "That code doesn't exist. Check for typos.",
   expired: 'That code has expired. Tap "Email me a beta code" for a fresh one.',
   used_up: 'That code has been used up. Tap "Email me a beta code" for a fresh one.',
+  locked: 'Too many wrong codes. Wait an hour, or tap "Email me a beta code".',
 } as const;
 
 /** Format as SPIN-XXXX-XXXX while typing. */
