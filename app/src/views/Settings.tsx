@@ -4,6 +4,7 @@ import { deleteAccount, signOut, usernameAvailable } from '../lib/auth';
 import { enterView, themeReveal } from '../lib/motion';
 import { askNotifications, showNow } from '../lib/notify';
 import { sfx, soundPrefs } from '../lib/sound';
+import { alertUser } from '../lib/alert';
 import { APP_VERSION, GITHUB_URL, SITE_URL, isDesktopTauri, isTauri, openExternal } from '../lib/platform';
 import { useData } from '../store/data';
 import { useSession } from '../store/session';
@@ -144,6 +145,13 @@ export default function Settings() {
           <div className="set-row">
             <div className="sr-text"><b>Hear the alarm</b><span>Plays it once so you know what it sounds like.</span></div>
             <Button size="sm" variant="secondary" disabled={!alarmSound} onClick={() => sfx.alarm(1)}>Play</Button>
+          </div>
+          <div className="set-row">
+            <div className="sr-text"><b>Preview a popup</b><span>Shows a reminder card, then an alarm card. On PC, switch to another app within 3 seconds to see the corner popup.</span></div>
+            <Button size="sm" variant="secondary" onClick={() => {
+              window.setTimeout(() => alertUser({ id: `test:${Date.now()}`, title: 'Study block in 10 min: Chemistry', body: '15:00–17:00 · Library' }, 'reminder'), 3000);
+              window.setTimeout(() => alertUser({ id: `test-end:${Date.now()}`, title: 'Chemistry revision just ended', body: 'Nice work. Take a short break before the next block.' }, 'alarm'), 4500);
+            }}>Preview</Button>
           </div>
         </div>
       </section>

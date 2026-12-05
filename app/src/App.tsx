@@ -3,11 +3,14 @@ import { CommandPalette } from './components/CommandPalette';
 import { BottomNav, SideRail, TopBar } from './components/shell';
 import { Mark, Toasts } from './components/ui';
 import { initAuthLinks } from './lib/auth';
-import { deliverReminders } from './lib/notify';
+import { askNotifications, deliverReminders, notificationsAllowed } from './lib/notify';
+import { HeadsUpStack } from './components/HeadsUp';
+import { alertUser, kindOf, snooze } from './lib/alert';
+import { viewFor } from './PopupApp';
 import { getOS, isDesktopTauri, isTauri } from './lib/platform';
 import { computeReminders, type ReminderItem } from './lib/reminders';
 import { occurrences } from './lib/recurrence';
-import { initTapSounds, sfx } from './lib/sound';
+import { initTapSounds } from './lib/sound';
 import { live, useData } from './store/data';
 import { initSession, useSession } from './store/session';
 import { applyTheme, useUI } from './store/ui';
@@ -42,24 +45,29 @@ function useReminderPipeline(enabled: boolean) {
   }, [enabled]);
 }
 
-/** Rings when something ends while the app is open: an event's end time, or a timed task passing its estimate. */
+/**
+ * Alarms while the app is open: a timed task running past its estimate (everywhere), and event
+ * ends on Android/web (desktop gets those from the native reminder loop, Android also from the OS).
+ */
 function useEndAlarms(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     const rung = new Set<string>();
     let last = Date.now();
+    const desktop = isDesktopTauri();
     const tick = () => {
       const now = Date.now();
       const s = useData.getState();
       const from = new Date(last - 1000);
-      for (const o of occurrences(live(s.events), new Date(now - 36 * 3600_000), new Date(now + 60_000))) {
-        if (o.event.all_day) continue;
-        const end = o.end.getTime();
-        const key = `end:${o.key}`;
-        if (end > from.getTime() && end <= now && !rung.has(key)) {
-          rung.add(key);
-          sfx.alarm();
-          useUI.getState().toast(`${o.event.title} just ended`, { icon: 'bell' });
+      if (!desktop) {
+        for (const o of occurrences(live(s.events), new Date(now - 36 * 3600_000), new Date(now + 60_000))) {
+          if (o.event.all_day || o.end.getTime() - o.start.getTime() < 10 * 60_000) continue;
+          const end = o.end.getTime();
+          const key = `end:${o.key}`;
+          if (end > from.getTime() && end <= now && !rung.has(key)) {
+            rung.add(key);
+            alertUser({ id: key, title: `${o.event.title} just ended`, body: 'Time is up for this block.' }, 'alarm');
+          }
         }
       }
       const active = s.activeEntryId ? s.time_entries[s.activeEntryId] : null;
@@ -69,14 +77,28 @@ function useEndAlarms(enabled: boolean) {
         const key = `est:${active.id}`;
         if (due <= now && due > from.getTime() && !rung.has(key)) {
           rung.add(key);
-          sfx.alarm();
-          useUI.getState().toast(`Time's up: ${task.title} (${task.estimate_minutes} min)`, { icon: 'bell' });
+          alertUser({ id: key, title: `Time's up: ${task.title}`, body: `You planned ${task.estimate_minutes} min. Wrap up, or keep going and stop the timer when done.` }, 'alarm');
         }
       }
       last = now;
     };
     const id = window.setInterval(tick, 5000);
     return () => window.clearInterval(id);
+  }, [enabled]);
+}
+
+/** Android 13+: notifications are off until the app asks. Ask once after setup; Today shows a nudge if still off. */
+function useAndroidNotifPermission(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled || !isTauri) return;
+    void getOS().then(async (os) => {
+      if (os !== 'android') return;
+      if (await notificationsAllowed()) return;
+      if (localStorage.getItem('spindwin:notif-asked') === '1') return;
+      localStorage.setItem('spindwin:notif-asked', '1');
+      const ok = await askNotifications();
+      if (ok) useUI.getState().toast('Notifications on. Reminders will pop up on time.', { icon: 'check' });
+    });
   }, [enabled]);
 }
 
@@ -88,9 +110,10 @@ function useNativeEvents() {
       const { listen } = await import('@tauri-apps/api/event');
       offs.push(await listen<ReminderItem>('reminder-fired', (e) => {
         useUI.getState().pushFired(e.payload);
-        sfx.chime();
-        if (document.visibilityState === 'visible') useUI.getState().toast(e.payload.title, { icon: 'bell' });
+        alertUser(e.payload, kindOf(e.payload.id));
       }));
+      offs.push(await listen<{ id: string; title: string; body: string }>('popup-snooze', (e) => snooze(e.payload)));
+      offs.push(await listen<string>('navigate', (e) => useUI.getState().go(e.payload as never)));
       offs.push(await listen<string>('tray-action', (e) => {
         if (e.payload === 'settle') { useUI.getState().go('today'); setTimeout(() => document.getElementById('settle-input')?.focus(), 120); }
         if (e.payload === 'focus') { useData.getState().startTimer({ kind: 'focus', label: null }); useUI.getState().go('time'); }
@@ -158,6 +181,7 @@ export default function App() {
   useReminderPipeline(inApp && onboarded);
   useNativeEvents();
   useEndAlarms(inApp && onboarded);
+  useAndroidNotifPermission(inApp && onboarded);
   useEffect(() => initTapSounds(), []);
 
   if (!ready) return <div className="boot" aria-label="Loading Spindwin"><Mark size={56} /></div>;
@@ -188,6 +212,7 @@ export default function App() {
       <BottomNav onQuickAdd={quickAdd} />
       <Panels />
       <CommandPalette />
+      <HeadsUpStack onAction={(p, a) => { if (a === 'open') go(viewFor(p.id) as never); else snooze(p); }} />
       <Toasts />
     </div>
   );

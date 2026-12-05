@@ -1,6 +1,8 @@
 import { addDays, endOfDay, format, isSameDay, startOfDay } from 'date-fns';
-import { ArrowUpRight, CornerDownLeft, Play, Plus, WandSparkles } from 'lucide-react';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, BellRing, CornerDownLeft, Play, Plus, WandSparkles } from 'lucide-react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { askNotifications, notificationsAllowed } from '../lib/notify';
+import { getOS } from '../lib/platform';
 import { DayTimeline, Sparkline } from '../components/charts';
 import { TaskLine, dateOnly } from '../components/TaskLine';
 import { Button, CountUp, IconButton, useNow } from '../components/ui';
@@ -122,6 +124,26 @@ function NextUp({ next, after, now }: { next: Occurrence | null; after: Occurren
   );
 }
 
+
+/** Android: reminders can't pop up until notifications are allowed. Shown only while they're off. */
+function NotifNudge() {
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    void getOS().then(async (os) => { if (os === 'android') setOff(!(await notificationsAllowed())); });
+  }, []);
+  if (!off) return null;
+  return (
+    <section className="card card-pad notif-nudge" role="status">
+      <BellRing aria-hidden="true" />
+      <div><b>Notifications are off</b><span>Turn them on so reminders and alarms pop up, even when Spindwin is closed.</span></div>
+      <Button size="sm" onClick={async () => {
+        const ok = await askNotifications();
+        if (ok) setOff(false); else useUI.getState().toast('Android blocked the prompt. Open Settings → Apps → Spindwin → Notifications.', { icon: 'info' });
+      }}>Turn on</Button>
+    </section>
+  );
+}
+
 export default function Today() {
   const rootRef = useRef<HTMLDivElement>(null);
   const now = useNow(30_000);
@@ -171,6 +193,7 @@ export default function Today() {
 
   return (
     <div className="page today" ref={rootRef}>
+      <NotifNudge />
       <header className="page-head">
         <div className="titles">
           <p className="eyebrow">{format(now, 'EEEE, MMMM d')}</p>

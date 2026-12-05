@@ -15,6 +15,13 @@ const MORNING_TITLES = [
 
 const EVENING_TITLES = ["How'd today go?", 'Wrapping up?', 'Before you switch off'];
 
+const END_BODY: Record<string, string> = {
+  study: 'Nice work. Take a short break before the next block.',
+  shift: 'Shift done. Your hours are on the Time page.',
+  task: 'Time is up for this block. Wrap up or push it.',
+  personal: 'Time is up.',
+};
+
 const kindLead: Record<string, string> = { study: 'Study block', shift: 'Shift', task: 'Focus block', personal: 'Reminder', event: 'Coming up' };
 
 export function computeReminders(input: {
@@ -42,6 +49,11 @@ export function computeReminders(input: {
       title: m === 0 ? `${o.event.title} starts now` : `${lead} in ${m < 60 ? `${m} min` : `${Math.round(m / 60)}h`}: ${o.event.title}`,
       body: [fmtRange(o.start, o.end), o.event.location].filter(Boolean).join(' · '),
     });
+  }
+  // Event ends: the alarm that says a block is over (rings in the app, pops up on the OS).
+  for (const o of occ) {
+    if (o.event.all_day || o.end.getTime() - o.start.getTime() < 10 * MIN) continue;
+    add({ id: `end:${o.key}`, at: o.end.getTime(), title: `${o.event.title} just ended`, body: END_BODY[o.event.kind] ?? 'On to the next thing.' });
   }
 
   // Tasks with a due time

@@ -17,6 +17,8 @@ export interface Toast {
 }
 
 export interface FiredReminder { id: string; title: string; body: string; at: number }
+/** A heads-up card: reminders auto-hide, alarms stay until dismissed. */
+export interface Popup { id: string; title: string; body: string; kind: 'reminder' | 'alarm'; at: number; leaving?: boolean }
 
 export type ThemePref = 'system' | 'light' | 'dark';
 export type CalMode = 'day' | 'week' | 'month';
@@ -31,6 +33,9 @@ interface UIState {
   calMode: CalMode;
   calDate: string; // ISO date the calendar is focused on
   fired: FiredReminder[];
+  popups: Popup[];
+  pushPopup(p: Omit<Popup, 'at'> & { at?: number }): void;
+  closePopup(id: string): void;
   go(v: View): void;
   setTheme(t: ThemePref): void;
   open(p: Panel): void;
@@ -57,6 +62,7 @@ export const useUI = create<UIState>((set, get) => ({
   calMode: window.innerWidth < 768 ? 'day' : 'week',
   calDate: new Date().toISOString(),
   fired: [],
+  popups: [],
 
   go(v) {
     if (v === get().view) return;
@@ -89,6 +95,14 @@ export const useUI = create<UIState>((set, get) => ({
   setPalette(open) { set({ palette: open }); },
   setCal(mode, date) {
     set((s) => ({ calMode: mode ?? s.calMode, calDate: date ? date.toISOString() : s.calDate }));
+  },
+  pushPopup(p) {
+    set((s) => ({ popups: [...s.popups.filter((x) => x.id !== p.id).slice(-2), { at: Date.now(), ...p }] }));
+  },
+  closePopup(id) {
+    if (!get().popups.some((p) => p.id === id && !p.leaving)) return;
+    set((s) => ({ popups: s.popups.map((p) => (p.id === id ? { ...p, leaving: true } : p)) }));
+    window.setTimeout(() => set((s) => ({ popups: s.popups.filter((p) => p.id !== id) })), 260);
   },
   pushFired(r) {
     set((s) => ({ fired: [r, ...s.fired.filter((f) => f.id !== r.id)].slice(0, 30) }));

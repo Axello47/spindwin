@@ -2,7 +2,10 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Spindwin main window: window chrome, notifications, deep links, opener, os info",
-  "windows": ["main"],
+  "windows": [
+    "main",
+    "popup"
+  ],
   "permissions": [
     "core:default",
     "core:window:allow-minimize",
@@ -17,7 +20,11 @@
     "opener:default",
     {
       "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "https://*" }]
+      "allow": [
+        {
+          "url": "https://*"
+        }
+      ]
     },
     "notification:default",
     "deep-link:default",

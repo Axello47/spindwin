@@ -21,6 +21,12 @@ pub struct Reminder {
     pub at: i64,
 }
 
+/// Cards waiting for the desktop popup window to pick up (it may still be loading).
+#[derive(Default)]
+pub struct PopupState {
+    pub pending: Mutex<Vec<serde_json::Value>>,
+}
+
 #[derive(Default)]
 pub struct ReminderState {
     pub items: Mutex<Vec<Reminder>>,
@@ -61,6 +67,99 @@ fn show_main(app: &tauri::AppHandle) {
     }
 }
 
+
+const POPUP_W: f64 = 404.0;
+
+/// Desktop: a small borderless, always-on-top window at the bottom-right of the screen that
+/// shows reminder and alarm cards while Spindwin is minimized or in the tray.
+#[cfg(desktop)]
+fn popup_window(app: &tauri::AppHandle) -> Option<tauri::WebviewWindow> {
+    use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+    if let Some(w) = app.get_webview_window("popup") {
+        return Some(w);
+    }
+    WebviewWindowBuilder::new(app, "popup", WebviewUrl::App("index.html".into()))
+        .title("Spindwin")
+        .inner_size(POPUP_W, 190.0)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .resizable(false)
+        .focused(false)
+        .visible(false)
+        .build()
+        .ok()
+}
+
+#[cfg(desktop)]
+fn place_popup(w: &tauri::WebviewWindow, height: f64) {
+    let Ok(Some(m)) = w.primary_monitor() else { return };
+    let scale = m.scale_factor();
+    let area = m.work_area();
+    let _ = w.set_size(tauri::LogicalSize::new(POPUP_W, height));
+    let x = area.position.x as f64 + area.size.width as f64 - (POPUP_W + 8.0) * scale;
+    let y = area.position.y as f64 + area.size.height as f64 - (height + 8.0) * scale;
+    let _ = w.set_position(tauri::PhysicalPosition::new(x.round() as i32, y.round() as i32));
+}
+
+/// Queue a card for the popup window and show it without stealing focus.
+/// Async on purpose: creating a webview from a sync command deadlocks WebView2 on Windows.
+#[tauri::command]
+async fn show_popup(app: tauri::AppHandle, state: tauri::State<'_, PopupState>, popup: serde_json::Value) -> Result<(), String> {
+    state.pending.lock().unwrap().push(popup);
+    #[cfg(desktop)]
+    {
+        use tauri::Emitter;
+        if let Some(w) = popup_window(&app) {
+            let _ = w.emit_to("popup", "popup-poke", ());
+        }
+    }
+    #[cfg(not(desktop))]
+    let _ = app;
+    Ok(())
+}
+
+#[tauri::command]
+fn take_popups(state: tauri::State<'_, PopupState>) -> Vec<serde_json::Value> {
+    std::mem::take(&mut *state.pending.lock().unwrap())
+}
+
+/// The popup page measured its cards: size the window to fit, pin it bottom-right, show it.
+#[tauri::command]
+fn fit_popup(app: tauri::AppHandle, height: f64) {
+    #[cfg(desktop)]
+    {
+        use tauri::Manager;
+        if let Some(w) = app.get_webview_window("popup") {
+            if height <= 0.0 {
+                let _ = w.hide();
+            } else {
+                place_popup(&w, height.min(640.0));
+                let _ = w.show();
+            }
+        }
+    }
+    #[cfg(not(desktop))]
+    let _ = (app, height);
+}
+
+/// "Open" on a popup card: bring the main window back and go to the right page.
+#[tauri::command]
+fn open_main(app: tauri::AppHandle, view: Option<String>) {
+    #[cfg(desktop)]
+    {
+        use tauri::Emitter;
+        show_main(&app);
+        if let Some(v) = view {
+            let _ = app.emit_to("main", "navigate", v);
+        }
+    }
+    #[cfg(not(desktop))]
+    let _ = (app, view);
+}
+
 #[cfg(desktop)]
 fn start_reminder_loop(app: tauri::AppHandle) {
     use tauri::{Emitter, Manager};
@@ -81,13 +180,13 @@ fn start_reminder_loop(app: tauri::AppHandle) {
                 .collect()
         };
         for r in due {
-            let _ = app
-                .notification()
-                .builder()
-                .title(&r.title)
-                .body(&r.body)
-                .show();
-            let _ = app.emit("reminder-fired", &r);
+            // The UI turns this into a sound plus an in-app card or the popup window.
+            // Native toast only if the main webview is gone.
+            if app.get_webview_window("main").is_some() {
+                let _ = app.emit_to("main", "reminder-fired", &r);
+            } else {
+                let _ = app.notification().builder().title(&r.title).body(&r.body).show();
+            }
             state.fired.lock().unwrap().insert(r.id.clone());
         }
     });
@@ -159,8 +258,9 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_os::init())
         .manage(ReminderState::default())
+        .manage(PopupState::default())
         .manage(ShellPrefs { close_to_tray: Mutex::new(true) })
-        .invoke_handler(tauri::generate_handler![set_reminders, set_close_to_tray, launched_minimized])
+        .invoke_handler(tauri::generate_handler![set_reminders, set_close_to_tray, launched_minimized, show_popup, take_popups, fit_popup, open_main])
         .setup(|app| {
             #[cfg(desktop)]
             {
@@ -173,6 +273,8 @@ pub fn run() {
                 }
                 build_tray(app)?;
                 start_reminder_loop(app.handle().clone());
+                // Pre-load the hidden popup window so the first card appears instantly.
+                let _ = popup_window(app.handle());
                 // On small screens (e.g. 1366×768 laptops) the default size doesn't fit: maximize instead.
                 if let Some(w) = app.get_webview_window("main") {
                     if let (Ok(Some(m)), Ok(size)) = (w.current_monitor(), w.outer_size()) {

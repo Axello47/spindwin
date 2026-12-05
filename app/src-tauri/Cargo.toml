@@ -1,6 +1,6 @@
 [package]
 name = "spindwin"
-version = "0.2.0"
+version = "0.2.1"
 description = "Spindwin: plan your day, time your work, never miss a renewal"
 authors = ["Axello47"]
 edition = "2024"

@@ -1,0 +1,49 @@
+/* Heads-up cards (reminders and alarms) */
+.headsup-stack { position: fixed; z-index: calc(var(--z-toast) + 1); display: flex; flex-direction: column; gap: 10px; pointer-events: none; right: 20px; bottom: 20px; width: min(380px, calc(100vw - 24px)); }
+.headsup {
+  position: relative; pointer-events: auto; touch-action: pan-y;
+  display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 14px 14px 14px 14px; overflow: hidden;
+  border-radius: 20px; background: var(--ink); color: var(--surface);
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.06) inset, 0 18px 40px -14px oklch(0 0 0 / 0.55);
+  opacity: 0; transform: translateX(calc(100% + 24px));
+  transition: transform 420ms var(--ease-drawer), opacity 260ms ease;
+}
+.headsup[data-shown="true"] { opacity: 1; transform: none; }
+.headsup-stack .headsup:not([data-shown="true"]) { transition-duration: 240ms, 200ms; transition-timing-function: cubic-bezier(0.4, 0, 1, 1), ease; }
+.hu-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in oklch, var(--surface) 14%, transparent); }
+.hu-ic svg { width: 20px; height: 20px; }
+.headsup[data-kind="alarm"] .hu-ic { background: var(--signal); color: #fff; }
+.headsup[data-kind="alarm"][data-shown="true"] .hu-ic svg { animation: hu-ring 1.1s var(--ease-out) 2; transform-origin: 50% 20%; }
+@keyframes hu-ring { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-12deg); } 45% { transform: rotate(8deg); } 60% { transform: rotate(-5deg); } }
+.hu-text { min-width: 0; padding-right: 22px; }
+.hu-top { display: flex; align-items: baseline; gap: 8px; }
+.hu-top b { font-size: 14.5px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; flex: 1; min-width: 0; }
+.hu-when { font-size: 12px; opacity: 0.6; flex: none; }
+.hu-text p { margin-top: 3px; font-size: 13px; line-height: 18px; opacity: 0.75; }
+.hu-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.hu-btn { height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--surface); background: color-mix(in oklch, var(--surface) 14%, transparent); transition: background-color 150ms ease, transform 120ms var(--ease-out); }
+.hu-btn.primary { background: var(--surface); color: var(--ink); }
+.hu-btn:active { transform: scale(0.96); }
+@media (hover: hover) and (pointer: fine) { .hu-btn:not(.primary):hover { background: color-mix(in oklch, var(--surface) 22%, transparent); } }
+.hu-x { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--surface); opacity: 0.6; }
+.hu-x svg { width: 16px; height: 16px; }
+.hu-x:hover { opacity: 1; }
+.hu-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: color-mix(in oklch, var(--surface) 40%, transparent); transform-origin: left; animation: hu-countdown linear forwards; }
+.headsup[data-paused] .hu-bar { animation-play-state: paused; }
+@keyframes hu-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Phones: a banner from the top, like the system's own */
+@media (max-width: 767px) {
+  .headsup-stack[data-mode="app"] { top: calc(var(--safe-top) + 8px); bottom: auto; left: 10px; right: 10px; width: auto; }
+  .headsup-stack[data-mode="app"] .headsup { transform: translateY(calc(-100% - 40px)); }
+  .headsup-stack[data-mode="app"] .headsup[data-shown="true"] { transform: none; }
+}
+
+/* The little always-on-top desktop window: the card fills it, the page is transparent */
+html.popup-window, html.popup-window body { background: transparent !important; overflow: hidden; }
+.headsup-stack[data-mode="window"] { left: 12px; right: 12px; bottom: 12px; width: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .headsup, .headsup-stack[data-mode="app"] .headsup { transform: none !important; transition: opacity 200ms ease; }
+  .headsup[data-kind="alarm"] .hu-ic svg { animation: none !important; }
+}
