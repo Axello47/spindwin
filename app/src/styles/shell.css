@@ -114,3 +114,13 @@
 .bell-item .b { grid-column: 2; font-size: 12px; color: var(--ink-3); line-height: 16px; }
 .bell-item .when { grid-row: span 2; font-size: 12px; color: var(--ink-2); font-weight: 600; min-width: 46px; padding-top: 1px; }
 .ministat b span { display: inline; font-size: inherit; line-height: inherit; color: inherit; }
+
+/* Beta marker next to the wordmark and version */
+.beta-tag {
+  display: inline-flex; align-items: center; height: 18px; padding: 0 6px; margin-left: 6px;
+  border: 1px solid currentColor; border-radius: 5px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1;
+  color: var(--signal); vertical-align: middle;
+}
+.beta-tag.on-hero { color: var(--on-hero); opacity: 0.85; }
+@media (max-width: 520px) { .brand .beta-tag { display: none; } }

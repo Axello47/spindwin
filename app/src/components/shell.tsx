@@ -152,6 +152,7 @@ export function TopBar() {
         <button type="button" className="brand" onClick={() => go('today')} aria-label="Spindwin, go to Today">
           <Mark size={32} />
           <span className="word">spindwin</span>
+          <span className="beta-tag">Beta</span>
         </button>
         <div className="drag-fill" data-tauri-drag-region />
       </div>

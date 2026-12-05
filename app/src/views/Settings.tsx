@@ -3,6 +3,7 @@ import { Avatar, Button, Segmented } from '../components/ui';
 import { deleteAccount, signOut, usernameAvailable } from '../lib/auth';
 import { enterView, themeReveal } from '../lib/motion';
 import { askNotifications, showNow } from '../lib/notify';
+import { sfx, soundPrefs } from '../lib/sound';
 import { APP_VERSION, GITHUB_URL, SITE_URL, isDesktopTauri, isTauri, openExternal } from '../lib/platform';
 import { useData } from '../store/data';
 import { useSession } from '../store/session';
@@ -25,6 +26,8 @@ export default function Settings() {
   const [uState, setUState] = useState<'idle' | 'checking' | 'ok' | 'taken' | 'invalid'>('idle');
   const [autostart, setAutostart] = useState(false);
   const [closeToTray, setCloseToTray] = useState(() => localStorage.getItem('spindwin:close-to-tray') !== '0');
+  const [uiSound, setUiSound] = useState(() => soundPrefs.ui);
+  const [alarmSound, setAlarmSound] = useState(() => soundPrefs.alarm);
   const [confirmDelete, setConfirmDelete] = useState('');
   const [deleting, setDeleting] = useState(false);
 
@@ -128,6 +131,24 @@ export default function Settings() {
       </section>
 
       <section className="set-section" data-enter>
+        <h2>Sounds</h2>
+        <div className="card set-card">
+          <div className="set-row">
+            <div className="sr-text"><b>Interface sounds</b><span>A soft tick on taps, a chime when you finish a task.</span></div>
+            <Switch label="Interface sounds" checked={uiSound} onChange={(v) => { soundPrefs.ui = v; setUiSound(v); if (v) sfx.done(); }} />
+          </div>
+          <div className="set-row">
+            <div className="sr-text"><b>Alarms</b><span>Rings when an event ends, a timed task runs out, or a reminder fires.</span></div>
+            <Switch label="Alarms" checked={alarmSound} onChange={(v) => { soundPrefs.alarm = v; setAlarmSound(v); }} />
+          </div>
+          <div className="set-row">
+            <div className="sr-text"><b>Hear the alarm</b><span>Plays it once so you know what it sounds like.</span></div>
+            <Button size="sm" variant="secondary" disabled={!alarmSound} onClick={() => sfx.alarm(1)}>Play</Button>
+          </div>
+        </div>
+      </section>
+
+      <section className="set-section" data-enter>
         <h2>App</h2>
         <div className="card set-card">
           <div className="set-row">
@@ -204,7 +225,7 @@ export default function Settings() {
         <h2>About</h2>
         <div className="card set-card">
           <div className="set-row">
-            <div className="sr-text"><b>Spindwin {APP_VERSION}</b><span>{isTauri ? 'Desktop app' : 'Web preview'} · Made to settle your day.</span></div>
+            <div className="sr-text"><b>Spindwin {APP_VERSION} <span className="beta-tag">Beta</span></b><span>{isTauri ? 'Desktop app' : 'Web preview'} · Made to settle your day.</span></div>
             <div className="legal-links">
               <button type="button" onClick={() => void openExternal(`${SITE_URL}/terms`)}>Terms</button>
               <button type="button" onClick={() => void openExternal(`${SITE_URL}/privacy`)}>Privacy</button>

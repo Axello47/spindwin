@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Image from 'next/image';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -49,7 +50,7 @@ export default function Home() {
         <section className="hero">
           <HeroFlux />
           <div className="wrap hero-in">
-            <p className="hero-kicker" data-rise-after>Free · Windows · Android soon</p>
+            <p className="hero-kicker" data-rise-after>Free beta · Windows · Android soon</p>
             <h1 className="hero-h" data-rise>
               <span className="line"><span>Settle your day</span></span>
               <span className="line"><span>before it settles you.</span></span>
@@ -59,7 +60,7 @@ export default function Home() {
               <a className="btn btn-ink btn-lg" href={DOWNLOAD_URL}><WindowsIcon size={18} />Download for Windows</a>
               <a className="btn btn-line btn-lg" href={GITHUB_URL}><GitHubIcon />View on GitHub</a>
             </div>
-            <p className="hero-meta" data-rise-after>Windows 10/11 · 64-bit · v{VERSION} · free</p>
+            <p className="hero-meta" data-rise-after>Windows 10/11 · 64-bit · v{VERSION} beta · free · By downloading you agree to the <Link href="/terms">Terms</Link></p>
           </div>
 
           <div className="wrap stage">
@@ -171,7 +172,7 @@ export default function Home() {
             <h2 className="sec-h">Get Spindwin</h2>
             <div className="dl" data-reveal>
               <div className="dl-card dl-main">
-                <div className="dl-top"><WindowsIcon size={28} /><span className="badge">v{VERSION}</span></div>
+                <div className="dl-top"><WindowsIcon size={28} /><span className="badge">v{VERSION} beta</span></div>
                 <h3>Windows</h3>
                 <p>Windows 10 and 11, 64-bit. A small installer, no admin rights needed. Runs in the tray and starts with Windows if you want.</p>
                 <a className="btn btn-ink btn-lg" href={DOWNLOAD_URL}>Download .exe</a>

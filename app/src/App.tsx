@@ -6,6 +6,8 @@ import { initAuthLinks } from './lib/auth';
 import { deliverReminders } from './lib/notify';
 import { getOS, isDesktopTauri, isTauri } from './lib/platform';
 import { computeReminders, type ReminderItem } from './lib/reminders';
+import { occurrences } from './lib/recurrence';
+import { initTapSounds, sfx } from './lib/sound';
 import { live, useData } from './store/data';
 import { initSession, useSession } from './store/session';
 import { applyTheme, useUI } from './store/ui';
@@ -39,6 +41,44 @@ function useReminderPipeline(enabled: boolean) {
   }, [enabled]);
 }
 
+/** Rings when something ends while the app is open: an event's end time, or a timed task passing its estimate. */
+function useEndAlarms(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    const rung = new Set<string>();
+    let last = Date.now();
+    const tick = () => {
+      const now = Date.now();
+      const s = useData.getState();
+      const from = new Date(last - 1000);
+      for (const o of occurrences(live(s.events), new Date(now - 36 * 3600_000), new Date(now + 60_000))) {
+        if (o.event.all_day) continue;
+        const end = o.end.getTime();
+        const key = `end:${o.key}`;
+        if (end > from.getTime() && end <= now && !rung.has(key)) {
+          rung.add(key);
+          sfx.alarm();
+          useUI.getState().toast(`${o.event.title} just ended`, { icon: 'bell' });
+        }
+      }
+      const active = s.activeEntryId ? s.time_entries[s.activeEntryId] : null;
+      const task = active?.task_id ? s.tasks[active.task_id] : null;
+      if (active && task?.estimate_minutes) {
+        const due = new Date(active.started_at).getTime() + task.estimate_minutes * 60_000;
+        const key = `est:${active.id}`;
+        if (due <= now && due > from.getTime() && !rung.has(key)) {
+          rung.add(key);
+          sfx.alarm();
+          useUI.getState().toast(`Time's up: ${task.title} (${task.estimate_minutes} min)`, { icon: 'bell' });
+        }
+      }
+      last = now;
+    };
+    const id = window.setInterval(tick, 5000);
+    return () => window.clearInterval(id);
+  }, [enabled]);
+}
+
 function useNativeEvents() {
   useEffect(() => {
     if (!isTauri) return;
@@ -47,6 +87,7 @@ function useNativeEvents() {
       const { listen } = await import('@tauri-apps/api/event');
       offs.push(await listen<ReminderItem>('reminder-fired', (e) => {
         useUI.getState().pushFired(e.payload);
+        sfx.chime();
         if (document.visibilityState === 'visible') useUI.getState().toast(e.payload.title, { icon: 'bell' });
       }));
       offs.push(await listen<string>('tray-action', (e) => {
@@ -114,6 +155,8 @@ export default function App() {
   const inApp = ready && (!!session || guest) && !!owner;
   useReminderPipeline(inApp && onboarded);
   useNativeEvents();
+  useEndAlarms(inApp && onboarded);
+  useEffect(() => initTapSounds(), []);
 
   if (!ready) return <div className="boot" aria-label="Loading Spindwin"><Mark size={56} /></div>;
   if (!session && !guest) return <><Auth /><Toasts /></>;

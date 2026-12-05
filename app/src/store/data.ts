@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { sfx } from '../lib/sound';
 import type { EntryKind, EventRow, Profile, Row, Subscription, Table, Task, TimeEntry } from '../lib/types';
 
 export interface RowOf {
@@ -151,6 +152,7 @@ export const useData = create<DataState>((set, get) => ({
     if (!t) return;
     const done = t.status !== 'done';
     get().save('tasks', { id, status: done ? 'done' : 'todo', completed_at: done ? now() : null });
+    if (done) sfx.done();
     const active = get().activeEntryId ? get().time_entries[get().activeEntryId!] : null;
     if (done && active && active.task_id === id) get().stopTimer();
   },
@@ -163,6 +165,7 @@ export const useData = create<DataState>((set, get) => ({
       if (t && t.status === 'todo') get().save('tasks', { id: taskId, status: 'doing' });
     }
     set({ activeEntryId: e.id });
+    sfx.start();
     return e;
   },
 
@@ -171,6 +174,7 @@ export const useData = create<DataState>((set, get) => ({
     if (!id) return;
     const e = get().time_entries[id];
     set({ activeEntryId: null });
+    sfx.stop();
     if (!e) return;
     const end = new Date();
     const started = new Date(e.started_at);

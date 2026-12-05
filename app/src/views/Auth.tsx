@@ -82,7 +82,7 @@ function Shell({ children, onBack }: { children: ReactNode; onBack?: () => void 
   return (
     <div className="auth">
       <aside className="auth-brand">
-        <div className="auth-brand-top"><Mark size={40} squircle={false} /><span className="word">spindwin</span></div>
+        <div className="auth-brand-top"><Mark size={40} squircle={false} /><span className="word">spindwin</span><span className="beta-tag on-hero">Beta</span></div>
         <div className="auth-pitch">
           <h1>Settle your day before it settles you.</h1>
           <ul>

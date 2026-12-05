@@ -19,6 +19,7 @@ export function Header() {
         <Link href="/" className="brand" aria-label="Spindwin home">
           <Mark size={30} />
           <span className="word">spindwin</span>
+          <span className="beta-tag">Beta</span>
         </Link>
         <nav className="hdr-nav" aria-label="Sections">
           <a href="/#features">Features</a>
