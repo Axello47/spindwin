@@ -1,5 +1,5 @@
 {
-  "version": "0.3.1",
+  "version": "0.3.2",
   "apk": "https://spindwin.vercel.app/android",
-  "notes": "Get your beta code by email right inside the app."
+  "notes": "Signing in again no longer repeats setup."
 }
