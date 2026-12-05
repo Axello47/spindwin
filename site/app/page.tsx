@@ -36,7 +36,7 @@ const FAQ = [
   ['Windows shows a SmartScreen warning. Is that normal?', 'Yes. Spindwin is new and not code-signed yet, so Windows doesn’t recognise it. Click “More info”, then “Run anyway”. The installer is built straight from the public GitHub code.'],
   ['How do I get Android?', 'Download the APK from this page on your phone and allow installs from your browser when asked. Updates arrive inside the app.'], ['How do I get a beta code?', 'Enter your email at the top of this page. Your personal code arrives in seconds. Codes are also dropped in our Discord.'],
   ['How do notifications work?', 'On Windows, Spindwin runs quietly in the tray and sends normal Windows notifications for events, tasks due, renewals and your daily check-ins. You choose the times in Settings.'],
-  ['Can I use it without a Google account?', 'Yes. Sign up with any email and a password, or skip accounts entirely and keep everything on this device.'],
+  ['Can I use it without a Google account?', 'Yes. Sign up with any email and a password.'],
   ['How do I delete my account?', 'In Settings → Account → Delete account. It removes your profile and every plan, task, timer and subscription from our database straight away.'],
 ];
 

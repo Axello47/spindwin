@@ -24,7 +24,7 @@ export default function Beta() {
             <p><a href={DOWNLOAD_URL}>Windows installer (.exe)</a> · <a href={ANDROID_URL}>Android (.apk)</a></p>
             <p>On Android, your phone will ask once to allow installs from your browser. Updates arrive inside the app, so you never need to uninstall.</p>
             <h2>2. Sign in</h2>
-            <p>Create an account with your email (or Google, when it’s switched on).</p>
+            <p>Create an account with your email. The app can email you a beta code too.</p>
             <h2>3. Enter your code</h2>
             <p>Codes look like <b>SPIN-XXXX-XXXX</b> and unlock your account for good, on every device.</p>
             {DISCORD_URL && <><h2>Join the community</h2><p><a className="btn btn-line btn-lg" href={DISCORD_URL}>Join the Discord</a></p></>}

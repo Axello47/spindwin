@@ -118,6 +118,18 @@ export async function redeemBetaCode(code: string): Promise<RedeemResult> {
   return data as RedeemResult;
 }
 
+/** Ask the site to email this account a beta code (same flow as the site's join form). */
+export async function emailMeBetaCode(email: string): Promise<'sent' | 'waitlisted'> {
+  const res = await fetch(`${SITE_URL}/api/join`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, source: 'app' }),
+  });
+  const body = (await res.json().catch(() => ({}))) as { ok?: boolean; waitlisted?: boolean; error?: string };
+  if (!res.ok || !body.ok) throw new Error(body.error || 'Something went wrong. Try again.');
+  return body.waitlisted ? 'waitlisted' : 'sent';
+}
+
 export async function signOut() {
   localStorage.removeItem('spindwin:guest');
   await supabase.auth.signOut();

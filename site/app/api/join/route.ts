@@ -4,6 +4,16 @@ import { ANDROID_URL, DISCORD_URL, DOWNLOAD_URL, SITE_URL } from '@/lib/site';
 const SUPABASE_URL = 'https://iovznufvmnncxavgvsjr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_mhsAxPTvxNOpDNCDzY55-g__eGDjpb6'; // public key; the RPC checks BETA_ISSUER_SECRET
 
+// The desktop/Android app calls this too (webview origins below).
+const APP_ORIGINS = ['http://tauri.localhost', 'tauri://localhost', 'https://tauri.localhost', 'http://localhost:1420'];
+function cors(req: Request): Record<string, string> {
+  const o = req.headers.get('origin') ?? '';
+  return APP_ORIGINS.includes(o) ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' } : {};
+}
+export function OPTIONS(req: Request) {
+  return new Response(null, { status: 204, headers: cors(req) });
+}
+
 // Small per-instance throttle (the DB also caps codes per day).
 const hits = new Map<string, number[]>();
 function throttled(ip: string) {
@@ -33,11 +43,20 @@ ${DISCORD_URL ? `<p style="font-size:15px;line-height:1.55;color:#404040;margin:
 }
 
 export async function POST(req: Request) {
+  const res = await handle(req);
+  for (const [k, v] of Object.entries(cors(req))) res.headers.set(k, v);
+  return res;
+}
+
+async function handle(req: Request): Promise<Response> {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   if (throttled(ip)) return Response.json({ error: 'Too many tries. Wait a few minutes.' }, { status: 429 });
 
   let email = '';
-  try { email = String((await req.json())?.email ?? '').trim().toLowerCase(); } catch { /* ignore */ }
+  try {
+    const b = await req.json();
+    email = String(b?.email ?? '').trim().toLowerCase();
+  } catch { /* ignore */ }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) {
     return Response.json({ error: 'That email doesn’t look right.' }, { status: 400 });
   }
