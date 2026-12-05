@@ -1,5 +1,5 @@
 {
-  "version": "0.3.2",
+  "version": "0.3.3",
   "apk": "https://spindwin.vercel.app/android",
-  "notes": "Signing in again no longer repeats setup."
+  "notes": "Updates now install inside the app. Security hardening."
 }
