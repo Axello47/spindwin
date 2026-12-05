@@ -7,7 +7,6 @@ import {
 } from '../lib/auth';
 import { enterView } from '../lib/motion';
 import { SITE_URL, openExternal } from '../lib/platform';
-import { useSession } from '../store/session';
 
 type Step = 'welcome' | 'signin' | 'signup' | 'verify' | 'forgot' | 'reset-code' | 'new-password';
 
@@ -76,7 +75,7 @@ function CodeInput({ value, onChange }: { value: string; onChange: (v: string) =
   );
 }
 
-function Shell({ children, onBack }: { children: ReactNode; onBack?: () => void }) {
+export function Shell({ children, onBack }: { children: ReactNode; onBack?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { enterView(ref.current); }, [children]);
   return (
@@ -106,7 +105,6 @@ function Shell({ children, onBack }: { children: ReactNode; onBack?: () => void 
 }
 
 export default function Auth() {
-  const continueAsGuest = useSession((s) => s.continueAsGuest);
   const [step, setStep] = useState<Step>('welcome');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -153,8 +151,7 @@ export default function Auth() {
           <Button variant="ghost" block onClick={() => setStep('signin')}>I already have an account</Button>
         </div>
         {error && <p className="auth-error" role="alert">{error}</p>}
-        <div className="auth-or" data-enter><span>or</span></div>
-        <button type="button" className="auth-guest" data-enter onClick={continueAsGuest}>Continue without an account <span className="muted">(stays on this device)</span></button>
+        <p className="auth-info" data-enter>Spindwin is in private beta. After you sign in, you'll enter your beta code.</p>
       </Shell>
     );
   }

@@ -2,7 +2,17 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "desktop",
   "description": "Desktop-only: launch at login",
-  "platforms": ["windows", "macOS", "linux"],
-  "windows": ["main"],
-  "permissions": ["autostart:default"]
+  "platforms": [
+    "windows",
+    "macOS",
+    "linux"
+  ],
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "autostart:default",
+    "updater:default",
+    "process:allow-restart"
+  ]
 }

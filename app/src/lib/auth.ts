@@ -110,6 +110,14 @@ export async function deleteAccount() {
   await supabase.auth.signOut();
 }
 
+export type RedeemResult = 'ok' | 'already' | 'invalid' | 'expired' | 'used_up';
+
+export async function redeemBetaCode(code: string): Promise<RedeemResult> {
+  const { data, error } = await supabase.rpc('redeem_beta_code', { p_code: code.trim().toUpperCase() });
+  if (error) throw error;
+  return data as RedeemResult;
+}
+
 export async function signOut() {
   localStorage.removeItem('spindwin:guest');
   await supabase.auth.signOut();

@@ -8,8 +8,8 @@ export default function Privacy() {
     <Legal title="Privacy policy" updated="December 4, 2026">
       <h2>The short version</h2>
       <p>Spindwin stores only what it needs to plan your day. No ads, no tracking scripts, and we never sell your data.</p>
-      <h2>Without an account</h2>
-      <p>If you choose “Continue without an account”, everything stays on your device. Nothing is sent to our servers.</p>
+      <h2>Beta codes</h2>
+      <p>During the beta you need an account and a beta code. We store which code unlocked your account and when.</p>
       <h2>With an account</h2>
       <p>When you sign in, we store:</p>
       <ul>

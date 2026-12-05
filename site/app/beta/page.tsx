@@ -1,0 +1,35 @@
+import type { Metadata } from 'next';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { ANDROID_URL, DISCORD_URL, DOWNLOAD_URL } from '@/lib/site';
+
+export const metadata: Metadata = { title: 'Beta access · Spindwin' };
+
+export default function Beta() {
+  return (
+    <>
+      <Header />
+      <main className="legal">
+        <div className="wrap legal-in">
+          <div className="legal-head">
+            <h1>Get into the beta</h1>
+            <p className="legal-meta">Spindwin is free while it’s in private beta.</p>
+          </div>
+          <div className="legal-body">
+            <h2>1. Install the app</h2>
+            <p><a href={DOWNLOAD_URL}>Windows installer (.exe)</a> · <a href={ANDROID_URL}>Android (.apk)</a></p>
+            <p>On Android, your phone will ask once to allow installs from your browser. Updates arrive inside the app, so you never need to uninstall.</p>
+            <h2>2. Sign in</h2>
+            <p>Create an account with your email (or Google, when it’s switched on).</p>
+            <h2>3. Enter your code</h2>
+            <p>Codes look like <b>SPIN-XXXX-XXXX</b> and unlock your account for good, on every device.</p>
+            {DISCORD_URL
+              ? <p><a className="btn btn-ink btn-lg" href={DISCORD_URL}>Get a code on Discord</a></p>
+              : <p>Codes are handed out by the team. The Discord server for codes opens soon.</p>}
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

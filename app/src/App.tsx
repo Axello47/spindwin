@@ -15,6 +15,8 @@ import { live, useData } from './store/data';
 import { initSession, useSession } from './store/session';
 import { applyTheme, useUI } from './store/ui';
 import Auth from './views/Auth';
+import BetaGate from './views/BetaGate';
+import { UpdateBanner } from './components/UpdateBanner';
 import Calendar from './views/Calendar';
 import Onboarding, { onboardedKey } from './views/Onboarding';
 import { Panels } from './views/Panels';
@@ -147,7 +149,7 @@ function Main() {
 export default function App() {
   const ready = useSession((s) => s.ready);
   const session = useSession((s) => s.session);
-  const guest = useSession((s) => s.guest);
+  const beta = useSession((s) => s.beta);
   const owner = useData((s) => s.owner);
   const theme = useUI((s) => s.theme);
   const go = useUI((s) => s.go);
@@ -177,7 +179,7 @@ export default function App() {
     setOnboarded(localStorage.getItem(onboardedKey(owner)) === '1');
   }, [owner]);
 
-  const inApp = ready && (!!session || guest) && !!owner;
+  const inApp = ready && !!session && beta === true && !!owner;
   useReminderPipeline(inApp && onboarded);
   useNativeEvents();
   useEndAlarms(inApp && onboarded);
@@ -185,7 +187,9 @@ export default function App() {
   useEffect(() => initTapSounds(), []);
 
   if (!ready) return <div className="boot" aria-label="Loading Spindwin"><Mark size={56} /></div>;
-  if (!session && !guest) return <><Auth /><Toasts /></>;
+  if (!session) return <><Auth /><Toasts /></>;
+  if (beta === null) return <div className="boot" aria-label="Checking access"><Mark size={56} /></div>;
+  if (!beta) return <><BetaGate /><UpdateBanner /><Toasts /></>;
   if (!owner) return <div className="boot"><Mark size={56} /></div>;
   if (!onboarded) {
     return (
@@ -213,6 +217,7 @@ export default function App() {
       <Panels />
       <CommandPalette />
       <HeadsUpStack onAction={(p, a) => { if (a === 'open') go(viewFor(p.id) as never); else snooze(p); }} />
+      <UpdateBanner />
       <Toasts />
     </div>
   );

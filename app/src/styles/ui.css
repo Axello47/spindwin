@@ -235,3 +235,14 @@
 .wrap { flex-wrap: wrap; }
 /* Wordmark logos read too small at 60%: give them the full tile width */
 .tile.logo img[src$="/disney.svg"], .tile.logo img[src$="/prime.svg"], .tile.logo img[src$="/max.svg"] { width: 84%; height: 84%; }
+
+/* Update available */
+.update-banner { position: fixed; top: calc(12px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: var(--z-toast); display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 999px; background: var(--ink); color: var(--surface); box-shadow: var(--shadow-float); font-size: 14px; max-width: calc(100vw - 24px); animation: update-in 320ms var(--ease-out) both; }
+.update-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.update-msg b { font-weight: 600; }
+.update-go { flex: none; height: 32px; padding: 0 14px; border-radius: 999px; background: var(--signal); color: #fff; font-weight: 600; font-size: 13px; }
+.update-go:disabled { opacity: 0.8; }
+.update-x { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 999px; color: inherit; opacity: 0.7; }
+.update-x:hover { opacity: 1; }
+@keyframes update-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .update-banner { animation: none; } }
