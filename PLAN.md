@@ -9,6 +9,37 @@ User rules (from `~/.claude/CLAUDE.md`):
 - Keep Discord replies short. The user talks over Discord (chat_id `1575589029729271898`), so reply with the discord reply tool.
 - Never tell the user "click it yourself". Use desktop control first (memory: use-computer-control-first).
 
+## 0a. Status and what's left (paused 2026-12-05, v0.2.1)
+
+**Shipped:**
+- Windows **v0.2.1 Beta** on GitHub Releases. https://spindwin.vercel.app/download serves it.
+- Android APK 0.2.1 is signed and installed on the user's Galaxy A24 (also in `dist-local/`). It is **not published** (user's rule).
+- Site live at https://spindwin.vercel.app: dark mode, FluxLines hero, real brand logos, Beta labels, full 22-section Terms (`/terms`; `/terms-and-conditions`, `/tos` and `/legal` redirect there).
+- **App features:**
+  - Sounds (`lib/sound.ts`, Web Audio, no files) and end alarms.
+  - Popup cards (`components/HeadsUp.tsx`) and a desktop corner popup window (label `popup`, `PopupApp.tsx`, pre-created hidden in `setup`; `show_popup` must stay **async** or WebView2 deadlocks).
+  - Branded NSIS installer (icon, header and sidebar BMPs in `src-tauri/installer/`).
+  - Android Back button (`lib/back.ts`) and phone bottom bar (icons only, 3 | + | 3, Notifications tab).
+  - Notifications page.
+  - Real adaptive launcher icon.
+  - Android notification permission prompt, plus `USE_EXACT_ALARM`.
+- Phone testing works over USB with adb (`scratchpad/shot.sh`). The emulator can't run because VT-x is off in the BIOS.
+
+**Left to do (user asked to be reminded):**
+1. **Google sign-in:** create the OAuth client in Google Cloud via desktop control. Redirect `https://iovznufvmnncxavgvsjr.supabase.co/auth/v1/callback`. Then enable it in Supabase (Composio account `supabase_ajari-gaul`). See §2.
+2. **Email for real users:** the user signs up for **Brevo** (free, 300/day). Then connect SMTP in Supabase and re-send the 6-digit-code templates (Supabase ignores custom templates without custom SMTP).
+3. **Code signing:** removes the SmartScreen "unknown publisher" warning (no icon or publisher is shown there for unsigned apps). Options: Azure Trusted Signing (~$10/mo, identity check) or a classic certificate ($70–300/yr).
+4. **Discord server** for the community or beta testers.
+5. **Terms:** have a lawyer review them, and fill in the governing-law country (currently generic). Privacy page says nothing about sounds or popups (no data involved, so optional).
+
+**Next QA / polish ideas:**
+- The user is still testing the phone. Wait for their list of issues, and keep USB debugging on to reproduce.
+- On a real device, confirm an Android OS notification pops up on time with the app closed. Already confirmed: permission granted and 72 alarms scheduled.
+- The site's screenshots are light mode only; dark-mode app shots are optional.
+- Rerun design-reviewer on the app at 390/1440 after the phone changes.
+- Prime Video and Disney+ wordmark logos still read small in tiles.
+- Version numbers live in 5 places: `app/package.json`, `tauri.conf.json`, `Cargo.toml`, `src/lib/platform.ts` (`APP_VERSION`) and `site/lib/site.ts`.
+
 ## 0. Decisions and state (2026-12-04)
 - [x] Track: **Quality**. Brief answers: users = anyone busy · known for = daily check-ins so the day never runs empty · personality = minimal, serious, premium + calm, encouraging · anti-reference = gamified cartoon apps · a11y = standard AA · site CTA = Download for Windows · hero line: "Settle your day before it settles you."
 - [x] Auth: **Supabase Auth** (Google + email/password + 6-digit email codes + password reset + usernames + T&C). Clerk was rejected: its Tauri SDK can't do OAuth, production needs an owned domain, and there's no Composio connector. If the user insists later, revisit with a domain.
