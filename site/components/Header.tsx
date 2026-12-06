@@ -24,7 +24,8 @@ export function Header() {
         <nav className="hdr-nav" aria-label="Sections">
           <a href="/#features">Features</a>
           <a href="/#day">How it works</a>
-          <a href="/#subscriptions">Subscriptions</a>
+          <Link href="/tools">Free tools</Link>
+          <Link href="/guides">Guides</Link>
           <a href="/#faq">FAQ</a>
         </nav>
         <div className="hdr-cta">

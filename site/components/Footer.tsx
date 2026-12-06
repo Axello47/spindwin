@@ -16,7 +16,7 @@ export function Footer() {
         </div>
         <nav className="ftr-cols" aria-label="Footer">
           <div><h4>Product</h4><a href={DOWNLOAD_URL}>Download for Windows</a><a href="/#features">Features</a><a href="/android">Download for Android</a><a href="/beta">Join the beta</a></div>
-          <div><h4>Resources</h4><a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">Discord</a><a href={GITHUB_URL}>GitHub</a><a href={RELEASES_URL}>Releases</a><a href="/#faq">FAQ</a></div>
+          <div><h4>Resources</h4><Link href="/tools">Free tools</Link><Link href="/guides">Guides</Link><a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">Discord</a><a href={GITHUB_URL}>GitHub</a><a href={RELEASES_URL}>Releases</a><a href="/#faq">FAQ</a></div>
           <div><h4>Legal</h4><Link href="/terms">Terms &amp; Conditions</Link><Link href="/privacy">Privacy</Link></div>
         </nav>
       </div>
