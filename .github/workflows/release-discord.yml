@@ -1,0 +1,38 @@
+name: Post release to Discord
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to #changelog
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
+          TAG: ${{ github.event.release.tag_name }}
+          BODY: ${{ github.event.release.body }}
+          PRE: ${{ github.event.release.prerelease }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          tag, body = os.environ['TAG'], os.environ.get('BODY') or ''
+          lines = body.strip().splitlines()
+          # Drop a leading bold title line like "**Spindwin v0.3.3 beta**"; the heading already says it.
+          if lines and re.fullmatch(r'\*\*.*\*\*', lines[0].strip()):
+              lines = lines[1:]
+          notes = '\n'.join(lines).strip()
+          if len(notes) > 1500:
+              notes = notes[:1500].rsplit('\n', 1)[0] + '\n…'
+          pre = ' (pre-release)' if os.environ.get('PRE') == 'true' else ''
+          msg = (f'# 🚀 Spindwin {tag} is out{pre}\n{notes}\n\n'
+                 '🪟 <https://spindwin.vercel.app/download> · 🤖 <https://spindwin.vercel.app/android>\n'
+                 '-# Already installed? The app offers the update by itself.')
+          req = urllib.request.Request(os.environ['WEBHOOK'] + '?wait=true', method='POST',
+              data=json.dumps({'content': msg, 'allowed_mentions': {'parse': []}, 'flags': 4}).encode(),
+              headers={'Content-Type': 'application/json', 'User-Agent': 'spindwin-release-bot'})
+          print(urllib.request.urlopen(req).status)
+          PY
