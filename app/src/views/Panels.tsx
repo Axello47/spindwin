@@ -20,7 +20,7 @@ const combine = (date: string, time: string) => { const [y, m, d] = date.split('
 
 function InlineDelete({ onConfirm, label = 'Delete' }: { onConfirm: () => void; label?: string }) {
   const [armed, setArmed] = useState(false);
-  if (!armed) return <Button variant="ghost" icon={<Trash2 />} onClick={() => setArmed(true)}>{label}</Button>;
+  if (!armed) return <Button variant="ghost" className="foot-del" aria-label={label} icon={<Trash2 />} onClick={() => setArmed(true)}>{label}</Button>;
   return (
     <span className="confirm-inline">Sure?
       <Button size="sm" variant="danger" onClick={onConfirm}>Yes, delete</Button>
@@ -53,7 +53,7 @@ function EventPanel({ id, draft, on, onClose, open }: { id?: string; draft?: Par
     if (!id || !day) return;
     const before = existing?.skip_dates ?? [];
     save('events', { id, skip_dates: [...before, day] });
-    toast(`Removed ${format(on!, 'EEE d MMM')} only`, { icon: 'undo', action: { label: 'Undo', run: () => save('events', { id, skip_dates: before }) } });
+    toast(`Skipped on ${format(on!, 'EEE d MMM')}`, { icon: 'undo', action: { label: 'Undo', run: () => save('events', { id, skip_dates: before }) } });
     onClose();
   };
   // A one-off copy of this event on another day, same times.
@@ -120,8 +120,8 @@ function EventPanel({ id, draft, on, onClose, open }: { id?: string; draft?: Par
         </div>
         {day && (
           <div className="skip-day">
-            <span>Not on {format(on!, 'EEE d MMM')}?</span>
-            <Button size="sm" variant="secondary" onClick={skipDay}>Remove this day only</Button>
+            <span>Only cancel this one?</span>
+            <Button size="sm" variant="secondary" onClick={skipDay}>Skip on {format(on!, 'EEE d MMM')}</Button>
           </div>
         )}
         {f.rec !== 'none' && <Field label="Repeat until (optional)" htmlFor="ev-until"><input id="ev-until" type="date" className="input" value={f.until} onChange={(e) => set('until', e.target.value)} /></Field>}
