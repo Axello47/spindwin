@@ -3,7 +3,7 @@ import { Avatar, Button, Segmented } from '../components/ui';
 import { deleteAccount, signOut, usernameAvailable } from '../lib/auth';
 import { enterView, themeReveal } from '../lib/motion';
 import { askNotifications, showNow } from '../lib/notify';
-import { sfx, soundPrefs } from '../lib/sound';
+import { REMINDER_SOUNDS, sfx, soundPrefs } from '../lib/sound';
 import { alertUser } from '../lib/alert';
 import { APP_VERSION, GITHUB_URL, SITE_URL, isDesktopTauri, isTauri, openExternal } from '../lib/platform';
 import { useData } from '../store/data';
@@ -29,6 +29,7 @@ export default function Settings() {
   const [closeToTray, setCloseToTray] = useState(() => localStorage.getItem('spindwin:close-to-tray') !== '0');
   const [uiSound, setUiSound] = useState(() => soundPrefs.ui);
   const [alarmSound, setAlarmSound] = useState(() => soundPrefs.alarm);
+  const [tone, setTone] = useState(() => soundPrefs.tone);
   const [confirmDelete, setConfirmDelete] = useState('');
   const [deleting, setDeleting] = useState(false);
 
@@ -141,6 +142,17 @@ export default function Settings() {
           <div className="set-row">
             <div className="sr-text"><b>Alarms</b><span>Rings when an event ends, a timed task runs out, or a reminder fires.</span></div>
             <Switch label="Alarms" checked={alarmSound} onChange={(v) => { soundPrefs.alarm = v; setAlarmSound(v); }} />
+          </div>
+          <div className="set-row">
+            <div className="sr-text"><b>Reminder sound</b><span>Used for reminders and alarms.</span></div>
+            <select className="select" aria-label="Reminder sound" value={tone} disabled={!alarmSound} onChange={(e) => {
+              soundPrefs.tone = e.target.value;
+              setTone(e.target.value);
+              sfx.alarm(1);
+              window.dispatchEvent(new Event('spindwin:tone'));
+            }}>
+              {REMINDER_SOUNDS.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            </select>
           </div>
           <div className="set-row">
             <div className="sr-text"><b>Hear the alarm</b><span>Plays it once so you know what it sounds like.</span></div>

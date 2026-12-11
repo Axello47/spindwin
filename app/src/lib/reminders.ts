@@ -64,6 +64,22 @@ export function computeReminders(input: {
     add({ id: `task:${t.id}:${t.due_at}`, at: due.getTime() - 30 * MIN, title: `Due in 30 min: ${t.title}`, body: 'Finish it, push it, or split it into smaller steps.' });
   }
 
+  // One extra nudge at 17:00 for High-priority tasks due that day and still open.
+  const high = new Map<string, Task[]>();
+  for (const t of input.tasks) {
+    if (t.deleted_at || t.status === 'done' || t.priority !== 1 || !t.due_at || t.parent_id) continue;
+    const day = format(new Date(t.due_at), 'yyyy-MM-dd');
+    high.set(day, [...(high.get(day) ?? []), t]);
+  }
+  for (const [day, list] of high) {
+    add({
+      id: `high:${day}`,
+      at: atTime(parseYmd(day), '17:00').getTime(),
+      title: list.length === 1 ? `Still open: ${list[0].title}` : `${list.length} high-priority tasks still open`,
+      body: list.length === 1 ? 'High priority and due today.' : `Due today: ${list.map((t) => t.title).join(', ')}`,
+    });
+  }
+
   // Subscriptions
   for (const s of input.subs) {
     if (s.deleted_at || s.status === 'cancelled' || s.status === 'paused') continue;

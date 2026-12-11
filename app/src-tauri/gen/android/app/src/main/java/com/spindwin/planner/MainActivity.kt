@@ -24,6 +24,7 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     this.webView = webView
     webView.addJavascriptInterface(ApkUpdater(), "SpindwinApk")
+    webView.addJavascriptInterface(Widget(), "SpindwinWidget")
   }
 
   /** Tell the page how the update is going: progress 0..1, or a state string. */
@@ -33,6 +34,11 @@ class MainActivity : TauriActivity() {
   }
 
   private val apkFile get() = File(cacheDir, "updates/spindwin-update.apk")
+
+  inner class Widget {
+    @JavascriptInterface
+    fun update(json: String) = WidgetData.save(applicationContext, json)
+  }
 
   inner class ApkUpdater {
     @Volatile private var running = false

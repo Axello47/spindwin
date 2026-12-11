@@ -9,14 +9,15 @@
 }
 
 /* ---------- Top bar (also the window drag region) ---------- */
-.topbar { position: relative; z-index: var(--z-sticky); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 0 12px 0 24px; -webkit-user-select: none; user-select: none; }
+.topbar { position: relative; z-index: var(--z-sticky); display: grid; grid-template-columns: 1fr auto 1.6fr; align-items: center; gap: 16px; padding: 0 12px 0 24px; -webkit-user-select: none; user-select: none; }
 .topbar .left, .topbar .right { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .topbar .right { justify-content: flex-end; }
 .brand { display: inline-flex; align-items: center; gap: 10px; height: 40px; color: var(--ink); text-decoration: none; }
 .brand svg { width: 32px; height: 32px; }
 .brand .word { font-size: 20px; font-weight: 600; letter-spacing: -0.04em; }
 .drag-fill { flex: 1; align-self: stretch; }
-.searchbtn { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px 0 14px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink-3); font-size: 13px; transition: border-color 150ms ease, color 150ms ease; }
+.searchbtn { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px 0 14px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink-3); font-size: 13px; white-space: nowrap; flex: none; transition: border-color 150ms ease, color 150ms ease; }
+.searchbtn .kbd { white-space: nowrap; }
 .searchbtn svg { width: 16px; height: 16px; }
 @media (hover: hover) and (pointer: fine) { .searchbtn:hover { border-color: var(--line-2); color: var(--ink-2); } }
 .winctl { display: flex; align-items: center; margin-left: 6px; }

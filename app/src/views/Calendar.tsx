@@ -87,7 +87,7 @@ function TimeGrid({ days, items, now }: { days: Date[]; items: Occurrence[]; now
           {days.map((d) => (
             <div key={d.toISOString()} className="cell">
               {allDay.filter((o) => isSameDay(o.start, d)).map((o) => (
-                <button key={o.key} type="button" className={`ev-chip k-${o.event.kind}`} onClick={() => open({ type: 'event', id: o.event.id })}>{o.event.title}</button>
+                <button key={o.key} type="button" className={`ev-chip k-${o.event.kind}`} onClick={() => open({ type: 'event', id: o.event.id, on: o.start })}>{o.event.title}</button>
               ))}
             </div>
           ))}
@@ -128,7 +128,7 @@ function TimeGrid({ days, items, now }: { days: Date[]; items: Occurrence[]; now
                       type="button"
                       className={`ev-block k-${o.event.kind} ${h < 40 ? 'short' : ''}`}
                       style={{ top, height: h, left: `calc(${(lane / count) * 100}% + 3px)`, width: `calc(${100 / count}% - 6px)` }}
-                      onClick={() => open({ type: 'event', id: o.event.id })}
+                      onClick={() => open({ type: 'event', id: o.event.id, on: o.start })}
                     >
                       <span className="t"><Icon aria-hidden="true" />{o.event.title}</span>
                       <span className="m tnum">{fmtRange(o.start, o.end)}</span>
@@ -168,7 +168,7 @@ function MonthGrid({ focus, items, now, weekStartsOn }: { focus: Date; items: Oc
               <button type="button" className="mday tnum" onClick={() => setCal('day', d)} aria-label={format(d, 'EEEE d MMMM')}>{format(d, 'd')}</button>
               <div className="mlist">
                 {its.slice(0, 3).map((o) => (
-                  <button key={o.key} type="button" className={`ev-chip k-${o.event.kind}`} onClick={() => open({ type: 'event', id: o.event.id })}>
+                  <button key={o.key} type="button" className={`ev-chip k-${o.event.kind}`} onClick={() => open({ type: 'event', id: o.event.id, on: o.start })}>
                     {!o.event.all_day && <span className="tnum">{format(o.start, 'HH:mm')}</span>} {o.event.title}
                   </button>
                 ))}

@@ -1,11 +1,25 @@
 /**
- * Spindwin sounds: synthesized with Web Audio, so there are no audio files to license or ship.
- * Two switches in Settings: interface sounds (taps, ticks) and alarms (things ending, reminders).
+ * Spindwin sounds. Taps and the "Classic" alarm are synthesized with Web Audio; the other reminder sounds
+ * are two-ring MP3s in public/sounds (our own, plus CC0 ones from github.com/akx/Notifications).
+ * The same files sit in Android res/raw as sw_<id>.mp3 for notifications while the app is closed.
  */
 const KEY_UI = 'spindwin:sound-ui';
 const KEY_ALARM = 'spindwin:sound-alarm';
 
+export const REMINDER_SOUNDS = [
+  ['classic', 'Classic'], ['bell', 'Spindwin Bell'], ['marimba', 'Spindwin Marimba'], ['reverie', 'Reverie'],
+  ['enharpment', 'Enharpment'], ['belligerent', 'Belligerent'], ['calm', 'Calm'], ['doorbell', 'Doorbell'],
+  ['flit_flute', 'Flit Flute'], ['glass', 'Glass'], ['information_bell', 'Information Bell'], ['jinja2', 'Jinja'],
+  ['newsflash_bright', 'Newsflash'], ['ponderous', 'Ponderous'], ['unstrung', 'Unstrung'],
+] as const;
+const KEY_TONE = 'spindwin:sound-tone';
+
 export const soundPrefs = {
+  get tone(): string {
+    const v = localStorage.getItem(KEY_TONE);
+    return REMINDER_SOUNDS.some(([id]) => id === v) ? v! : 'classic';
+  },
+  set tone(v: string) { localStorage.setItem(KEY_TONE, v); },
   get ui() { return localStorage.getItem(KEY_UI) !== '0'; },
   set ui(v: boolean) { localStorage.setItem(KEY_UI, v ? '1' : '0'); },
   get alarm() { return localStorage.getItem(KEY_ALARM) !== '0'; },
@@ -45,6 +59,18 @@ function note(freq: number, at: number, dur: number, vol: number, type: Oscillat
   o.stop(t + dur + 0.02);
 }
 
+let player: HTMLAudioElement | null = null;
+/** Plays the picked MP3 (with a vibration on phones). False when "Classic" is picked. */
+function playTone(): boolean {
+  navigator.vibrate?.([200, 120, 200]);
+  const id = soundPrefs.tone;
+  player?.pause();
+  if (id === 'classic') return false;
+  player = new Audio(`/sounds/${id}.mp3`);
+  void player.play().catch(() => {});
+  return true;
+}
+
 let lastTap = 0;
 export const sfx = {
   /** Barely-there tick for buttons and tabs. Throttled so fast clicking never stacks. */
@@ -66,12 +92,12 @@ export const sfx = {
   stop() { if (soundPrefs.ui) { note(990, 0, 0.09, 0.07); note(660, 0.05, 0.16, 0.08); } },
   /** Gentle chime for reminders that fire while the app is open. */
   chime() {
-    if (!soundPrefs.alarm) return;
+    if (!soundPrefs.alarm || playTone()) return;
     [784, 1046.5, 1318.5].forEach((f, i) => note(f, i * 0.12, 0.6, 0.12));
   },
   /** Something ended (event, timed block): three rounds of a bright two-tone bell. */
   alarm(rounds = 3) {
-    if (!soundPrefs.alarm) return;
+    if (!soundPrefs.alarm || playTone()) return;
     for (let r = 0; r < rounds; r++) {
       const at = r * 0.9;
       note(1046.5, at, 0.35, 0.16);

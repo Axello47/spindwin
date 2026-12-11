@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { getOS, isTauri } from './platform';
 import type { ReminderItem } from './reminders';
+import { soundPrefs } from './sound';
 
 const ANDROID_IDS_KEY = 'spindwin:android-scheduled';
 
@@ -38,8 +39,6 @@ export async function showNow(title: string, body: string) {
   }
 }
 
-let channelReady = false;
-
 /** Hand the upcoming reminders to the OS. Desktop: the Rust loop. Android: OS-scheduled notifications. */
 export async function deliverReminders(items: ReminderItem[]) {
   if (!isTauri) return;
@@ -47,9 +46,13 @@ export async function deliverReminders(items: ReminderItem[]) {
   if (os === 'android' || os === 'ios') {
     const n = await import('@tauri-apps/plugin-notification');
     if (!(await n.isPermissionGranted())) return;
-    if (!channelReady && os === 'android') {
-      try { await n.createChannel({ id: 'reminders', name: 'Reminders and check-ins', importance: n.Importance.High }); } catch { /* exists */ }
-      channelReady = true;
+    // Android fixes a channel's sound when it is created, so each sound gets its own channel.
+    const tone = soundPrefs.tone;
+    const channelId = tone === 'classic' ? 'reminders' : `reminders-${tone}`;
+    if (os === 'android') {
+      try {
+        await n.createChannel({ id: channelId, name: 'Reminders and check-ins', importance: n.Importance.High, vibration: true, sound: tone === 'classic' ? undefined : `sw_${tone}` });
+      } catch { /* exists */ }
     }
     const prev: number[] = JSON.parse(localStorage.getItem(ANDROID_IDS_KEY) ?? '[]');
     if (prev.length) { try { await n.cancel(prev); } catch { /* none pending */ } }
@@ -58,7 +61,7 @@ export async function deliverReminders(items: ReminderItem[]) {
     for (const r of next) {
       const id = hash32(r.id);
       ids.push(id);
-      n.sendNotification({ id, channelId: 'reminders', title: r.title, body: r.body, schedule: n.Schedule.at(new Date(r.at), false, true) });
+      n.sendNotification({ id, channelId, title: r.title, body: r.body, schedule: n.Schedule.at(new Date(r.at), false, true) });
     }
     localStorage.setItem(ANDROID_IDS_KEY, JSON.stringify(ids));
     return;

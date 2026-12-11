@@ -1,4 +1,4 @@
-import { addDays, addMonths, differenceInCalendarMonths, endOfDay } from 'date-fns';
+import { addDays, addMonths, differenceInCalendarMonths, endOfDay, format } from 'date-fns';
 import { DAY, parseYmd } from './time';
 import type { EventRow, Occurrence } from './types';
 
@@ -13,6 +13,7 @@ export function occurrences(events: EventRow[], from: Date, to: Date): Occurrenc
     const end = new Date(ev.ends_at);
     const dur = Math.max(0, end.getTime() - start.getTime());
     const push = (s: Date) => {
+      if (ev.recurrence && ev.skip_dates?.includes(format(s, 'yyyy-MM-dd'))) return;
       const e = new Date(s.getTime() + dur);
       if (e > from && s < to) out.push({ event: ev, start: s, end: e, key: `${ev.id}:${s.toISOString()}` });
     };

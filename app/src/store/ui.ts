@@ -3,7 +3,7 @@ import { pushBack } from '../lib/back';
 import type { EventRow, View } from '../lib/types';
 
 export type Panel =
-  | { type: 'event'; id?: string; draft?: Partial<EventRow> }
+  | { type: 'event'; id?: string; draft?: Partial<EventRow>; on?: Date }
   | { type: 'task'; id: string }
   | { type: 'sub'; id?: string }
   | { type: 'planner'; date?: string };

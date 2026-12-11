@@ -30,7 +30,7 @@ function InlineDelete({ onConfirm, label = 'Delete' }: { onConfirm: () => void; 
 }
 
 /* ================= Event ================= */
-function EventPanel({ id, draft, onClose, open }: { id?: string; draft?: Partial<EventRow>; onClose: () => void; open: boolean }) {
+function EventPanel({ id, draft, on, onClose, open }: { id?: string; draft?: Partial<EventRow>; on?: Date; onClose: () => void; open: boolean }) {
   const existing = useData((s) => (id ? s.events[id] : undefined));
   const tasks = useTasks();
   const save = useData((s) => s.save);
@@ -47,6 +47,26 @@ function EventPanel({ id, draft, onClose, open }: { id?: string; draft?: Partial
   const [f, setF] = useState(init);
   const [err, setErr] = useState<string | null>(null);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
+
+  const day = existing?.recurrence && on ? format(on, 'yyyy-MM-dd') : null;
+  const skipDay = () => {
+    if (!id || !day) return;
+    const before = existing?.skip_dates ?? [];
+    save('events', { id, skip_dates: [...before, day] });
+    toast(`Removed ${format(on!, 'EEE d MMM')} only`, { icon: 'undo', action: { label: 'Undo', run: () => save('events', { id, skip_dates: before }) } });
+    onClose();
+  };
+  // A one-off copy of this event on another day, same times.
+  const [copyTo, setCopyTo] = useState('');
+  const copy = () => {
+    if (!existing || !copyTo) return;
+    const from = new Date(existing.starts_at);
+    const s = combine(copyTo, toTime(from));
+    const e = new Date(s.getTime() + (new Date(existing.ends_at).getTime() - from.getTime()));
+    const ev = save('events', { title: existing.title, kind: existing.kind, notes: existing.notes, location: existing.location, all_day: existing.all_day, remind_minutes: existing.remind_minutes, task_id: existing.task_id, starts_at: s.toISOString(), ends_at: e.toISOString() });
+    toast(`Copied to ${format(s, 'EEE d MMM')}`, { icon: 'check', action: { label: 'Undo', run: () => remove('events', ev.id) } });
+    onClose();
+  };
 
   const submit = () => {
     if (!f.title.trim()) { setErr('Give it a name.'); return; }
@@ -66,7 +86,7 @@ function EventPanel({ id, draft, onClose, open }: { id?: string; draft?: Partial
 
   return (
     <Sheet open={open} onClose={onClose} title={id ? 'Edit' : 'New event'} footer={<>
-      {id && <InlineDelete onConfirm={() => { remove('events', id); toast('Deleted', { icon: 'undo', action: { label: 'Undo', run: () => restore('events', id) } }); onClose(); }} />}
+      {id && <InlineDelete label={day ? 'Delete all' : 'Delete'} onConfirm={() => { remove('events', id); toast('Deleted', { icon: 'undo', action: { label: 'Undo', run: () => restore('events', id) } }); onClose(); }} />}
       <span className="spacer" />
       <Button variant="secondary" onClick={onClose}>Cancel</Button>
       <Button onClick={submit}>{id ? 'Save' : 'Add'}</Button>
@@ -98,6 +118,12 @@ function EventPanel({ id, draft, onClose, open }: { id?: string; draft?: Partial
             </select>
           </Field>
         </div>
+        {day && (
+          <div className="skip-day">
+            <span>Not on {format(on!, 'EEE d MMM')}?</span>
+            <Button size="sm" variant="secondary" onClick={skipDay}>Remove this day only</Button>
+          </div>
+        )}
         {f.rec !== 'none' && <Field label="Repeat until (optional)" htmlFor="ev-until"><input id="ev-until" type="date" className="input" value={f.until} onChange={(e) => set('until', e.target.value)} /></Field>}
         <Field label="Location" htmlFor="ev-loc"><input id="ev-loc" className="input" value={f.location} onChange={(e) => set('location', e.target.value)} placeholder="Optional" maxLength={120} /></Field>
         <Field label="Linked task" htmlFor="ev-task">
@@ -107,6 +133,14 @@ function EventPanel({ id, draft, onClose, open }: { id?: string; draft?: Partial
           </select>
         </Field>
         <Field label="Notes" htmlFor="ev-notes"><textarea id="ev-notes" className="textarea" value={f.notes} onChange={(e) => set('notes', e.target.value)} maxLength={2000} /></Field>
+        {existing && (
+          <Field label="Copy to another day" htmlFor="ev-copy">
+            <div className="hstack" style={{ gap: 8 }}>
+              <input id="ev-copy" type="date" className="input" style={{ flex: 1, minWidth: 0 }} value={copyTo} onChange={(e) => setCopyTo(e.target.value)} />
+              <Button variant="secondary" disabled={!copyTo} onClick={copy}>Copy</Button>
+            </div>
+          </Field>
+        )}
         <button type="submit" hidden />
       </form>
     </Sheet>
@@ -438,7 +472,7 @@ export function Panels() {
   if (!p) return null;
   const open = !!panel;
   switch (p.type) {
-    case 'event': return <EventPanel key={`e-${p.id ?? 'new'}-${p.draft ? JSON.stringify(p.draft) : ''}`} id={p.id} draft={p.draft} onClose={close} open={open} />;
+    case 'event': return <EventPanel key={`e-${p.id ?? 'new'}-${p.draft ? JSON.stringify(p.draft) : ''}`} id={p.id} draft={p.draft} on={p.on} onClose={close} open={open} />;
     case 'task': return <TaskPanel key={`t-${p.id}`} id={p.id} onClose={close} open={open} />;
     case 'sub': return <SubPanel key={`s-${p.id ?? 'new'}`} id={p.id} onClose={close} open={open} />;
     case 'planner': return <PlannerPanel key="planner" date={p.date} onClose={close} open={open} />;

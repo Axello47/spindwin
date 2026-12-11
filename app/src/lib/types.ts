@@ -36,6 +36,8 @@ export interface EventRow extends Row {
   all_day: boolean;
   recurrence: Recurrence | null;
   recurrence_until: string | null;
+  /** Days (local yyyy-mm-dd) removed from a repeating event. */
+  skip_dates?: string[] | null;
   remind_minutes: number | null;
   task_id: string | null;
 }

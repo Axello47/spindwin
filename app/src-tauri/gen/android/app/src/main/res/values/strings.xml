@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">"Spindwin"</string>
     <string name="main_activity_title">"Spindwin"</string>
+    <string name="widget_today_desc">Today\'s events and tasks</string>
+    <string name="widget_tasks_desc">Tasks left today, with a done count</string>
+    <string name="widget_next_desc">Your next event, small</string>
 </resources>

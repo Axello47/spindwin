@@ -11,6 +11,7 @@ import { getOS, isDesktopTauri, isTauri } from './lib/platform';
 import { computeReminders, type ReminderItem } from './lib/reminders';
 import { occurrences } from './lib/recurrence';
 import { initTapSounds } from './lib/sound';
+import { updateWidget } from './lib/widget';
 import { live, useData } from './store/data';
 import { supabase } from './lib/supabase';
 import type { Profile } from './lib/types';
@@ -36,16 +37,18 @@ function useReminderPipeline(enabled: boolean) {
     const run = () => {
       const s = useData.getState();
       const items = computeReminders({ events: live(s.events), tasks: live(s.tasks), subs: live(s.subscriptions), profile: s.profile });
+      updateWidget(live(s.events), live(s.tasks));
       void deliverReminders(items).catch((e) => console.warn('[reminders]', e));
     };
     run();
+    window.addEventListener('spindwin:tone', run); // reschedule on the new Android channel
     const unsub = useData.subscribe((s, p) => {
       if (s.events === p.events && s.tasks === p.tasks && s.subscriptions === p.subscriptions && s.profile === p.profile) return;
       window.clearTimeout(t);
       t = window.setTimeout(run, 2000);
     });
     const hourly = window.setInterval(run, 60 * 60_000); // keep the 48h desktop window rolling
-    return () => { unsub(); window.clearTimeout(t); window.clearInterval(hourly); };
+    return () => { unsub(); window.removeEventListener('spindwin:tone', run); window.clearTimeout(t); window.clearInterval(hourly); };
   }, [enabled]);
 }
 

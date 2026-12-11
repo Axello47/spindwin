@@ -1,5 +1,5 @@
 {
-  "version": "0.3.3",
+  "version": "0.4.0",
   "apk": "https://spindwin.vercel.app/android",
-  "notes": "Updates now install inside the app. Security hardening."
+  "notes": "Home screen widgets, 14 reminder sounds, remove one day of a repeat, copy events, done bar."
 }

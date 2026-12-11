@@ -94,7 +94,7 @@ function NextUp({ next, after, now }: { next: Occurrence | null; after: Occurren
   const ev = next.event;
   const live = next.start <= now && next.end > now;
   const push = () => {
-    if (ev.recurrence) { open({ type: 'event', id: ev.id }); return; }
+    if (ev.recurrence) { open({ type: 'event', id: ev.id, on: next.start }); return; }
     const prev = { starts_at: ev.starts_at, ends_at: ev.ends_at };
     save('events', { id: ev.id, starts_at: new Date(new Date(ev.starts_at).getTime() + 15 * 60_000).toISOString(), ends_at: new Date(new Date(ev.ends_at).getTime() + 15 * 60_000).toISOString() });
     toast(`${ev.title} pushed 15 min`, { icon: 'undo', action: { label: 'Undo', run: () => save('events', { id: ev.id, ...prev }) } });
@@ -107,13 +107,13 @@ function NextUp({ next, after, now }: { next: Occurrence | null; after: Occurren
       <div className="nu-actions">
         {!live && <Button variant="hero-ghost" size="sm" onClick={push}>+15 min</Button>}
         <Button variant="hero" size="sm" icon={<Play />} onClick={() => start({ kind: ev.kind === 'study' ? 'study' : ev.kind === 'shift' ? 'shift' : 'focus', eventId: ev.id, label: ev.title })}>Start</Button>
-        <IconButton label="Open" tone="on-hero" size="sm" onClick={() => open({ type: 'event', id: ev.id })}><ArrowUpRight /></IconButton>
+        <IconButton label="Open" tone="on-hero" size="sm" onClick={() => open({ type: 'event', id: ev.id, on: next.start })}><ArrowUpRight /></IconButton>
       </div>
       {after.length > 0 && (
         <div className="nu-after">
           <span className="nu-label">After that</span>
           {after.slice(0, 3).map((o) => (
-            <button key={o.key} type="button" className="nu-row" onClick={() => open({ type: 'event', id: o.event.id })}>
+            <button key={o.key} type="button" className="nu-row" onClick={() => open({ type: 'event', id: o.event.id, on: o.start })}>
               <span className="tnum">{format(o.start, 'HH:mm')}</span>
               <span className="t">{o.event.title}</span>
             </button>
@@ -257,9 +257,15 @@ export default function Today() {
             </div>
           ) : (
             <>
-              <DayTimeline day={dayStart} items={todays} now={now} onOpen={(o) => open({ type: 'event', id: o.event.id })} />
+              <DayTimeline day={dayStart} items={todays} now={now} onOpen={(o) => open({ type: 'event', id: o.event.id, on: o.start })} />
               <div className="today-tasks">
                 <h3 className="mini-h">Today's tasks</h3>
+                {todayTasks.length > 0 && (
+                  <div className="day-progress">
+                    <progress max={todayTasks.length} value={todayTasks.length - left.length} aria-label="Tasks done today" />
+                    <span className="tnum">{todayTasks.length - left.length} of {todayTasks.length} done</span>
+                  </div>
+                )}
                 {sorted.length === 0 && <p className="muted">No tasks due today. Add one above.</p>}
                 {sorted.slice(0, 8).map((t) => {
                   const subsOf = tasks.filter((x) => x.parent_id === t.id);
